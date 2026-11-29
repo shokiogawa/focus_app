@@ -1,22 +1,27 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../focus_records/application/focus_records_controller.dart';
+import '../../purchase/application/purchase_controller.dart';
 import '../domain/scene.dart';
-class SceneController extends ChangeNotifier {
-  SceneController({required this.totalSeconds,required this.owned});
-  final int Function() totalSeconds;
-  final Set<int> Function() owned;
-  int selected = 5;
-  bool playing = true, immersive = false;
-  bool unlocked(int i) => scenes[i].paid ? owned().contains(i) : totalSeconds() >= scenes[i].hours * 3600;
+
+typedef SceneState = ({int selected, bool playing, bool immersive});
+final unlockedScenesProvider = Provider<Set<int>>((ref) {
+  final seconds = ref.watch(focusRecordsProvider.select((s) => s.totalSeconds));
+  final owned = ref.watch(purchaseProvider.select((s) => s.owned));
+  return Set<int>.unmodifiable(List.generate(scenes.length, (i) => i).where((i) => scenes[i].paid ? owned.contains(i) : seconds >= scenes[i].hours * 3600));
+});
+final sceneProvider = NotifierProvider<SceneController, SceneState>(SceneController.new);
+
+class SceneController extends Notifier<SceneState> {
+  @override
+  SceneState build() => (selected: 5, playing: true, immersive: false);
   void choose(int i) {
-    if (!unlocked(i)) return;
-    selected = i;
-    playing = true;
-    notifyListeners();
+    if (!ref.read(unlockedScenesProvider).contains(i)) return;
+    state = (selected: i, playing: true, immersive: state.immersive);
   }
   void step(int direction) {
-    final list = List.generate(scenes.length, (i) => i).where(unlocked).toList();
-    choose(list[(list.indexOf(selected) + direction + list.length) % list.length]);
+    final list = ref.read(unlockedScenesProvider).toList();
+    choose(list[(list.indexOf(state.selected) + direction + list.length) % list.length]);
   }
-  void togglePlay() { playing = !playing; notifyListeners(); }
-  void toggleImmersive() { immersive = !immersive; notifyListeners(); }
+  void togglePlay() => state = (selected: state.selected, playing: !state.playing, immersive: state.immersive);
+  void toggleImmersive() => state = (selected: state.selected, playing: state.playing, immersive: !state.immersive);
 }
