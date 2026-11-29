@@ -22,6 +22,10 @@ class SceneController extends Notifier<SceneState> {
     final list = ref.read(unlockedScenesProvider).toList();
     choose(list[(list.indexOf(state.selected) + direction + list.length) % list.length]);
   }
-  void togglePlay() => state = (selected: state.selected, playing: !state.playing, immersive: state.immersive);
+  void setPlaying(bool playing) {
+    if (state.playing == playing) return;
+    state = (selected: state.selected, playing: playing, immersive: state.immersive);
+  }
+  void togglePlay() => setPlaying(!state.playing);
   void toggleImmersive() => state = (selected: state.selected, playing: state.playing, immersive: !state.immersive);
 }
