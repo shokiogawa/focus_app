@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'core/providers/preferences_provider.dart';
 import 'app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
-  runApp(SummerApp(prefs: prefs));
+  runApp(ProviderScope(overrides: [preferencesProvider.overrideWithValue(prefs)], child: const SummerApp()));
 }
