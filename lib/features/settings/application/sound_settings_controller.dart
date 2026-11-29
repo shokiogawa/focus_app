@@ -1,15 +1,25 @@
-import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/providers/preferences_provider.dart';
 
-class SoundSettingsController extends ChangeNotifier {
-  SoundSettingsController(this.prefs)
-      : bgm = prefs.getDouble('bgm') ?? .35,
-        ambient = prefs.getDouble('ambient') ?? .8,
-        motion = prefs.getBool('motion') ?? true;
-  final SharedPreferences prefs;
-  double bgm, ambient;
-  bool motion;
-  void setBgm(double v) { bgm=v; prefs.setDouble('bgm',v); notifyListeners(); }
-  void setAmbient(double v) { ambient=v; prefs.setDouble('ambient',v); notifyListeners(); }
-  void setMotion(bool v) { motion=v; prefs.setBool('motion',v); notifyListeners(); }
+typedef SoundSettingsState = ({double bgm, double ambient, bool motion});
+final soundSettingsProvider = NotifierProvider<SoundSettingsController, SoundSettingsState>(SoundSettingsController.new);
+
+class SoundSettingsController extends Notifier<SoundSettingsState> {
+  @override
+  SoundSettingsState build() {
+    final prefs = ref.watch(preferencesProvider);
+    return (bgm: prefs.getDouble('bgm') ?? .35, ambient: prefs.getDouble('ambient') ?? .8, motion: prefs.getBool('motion') ?? true);
+  }
+  void setBgm(double v) {
+    state = (bgm: v, ambient: state.ambient, motion: state.motion);
+    ref.read(preferencesProvider).setDouble('bgm', v);
+  }
+  void setAmbient(double v) {
+    state = (bgm: state.bgm, ambient: v, motion: state.motion);
+    ref.read(preferencesProvider).setDouble('ambient', v);
+  }
+  void setMotion(bool v) {
+    state = (bgm: state.bgm, ambient: state.ambient, motion: v);
+    ref.read(preferencesProvider).setBool('motion', v);
+  }
 }
