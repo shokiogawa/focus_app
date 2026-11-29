@@ -35,6 +35,7 @@ lib/
     audio/
       application/bgm_controller.dart
       data/bgm_player.dart
+      data/background_audio.dart
   shared/widgets/ad_placeholder.dart
 assets/
   images/
@@ -67,10 +68,19 @@ assets/
 - 素材未登録時の代替表示と再生不可状態を維持する。BGM は just_audio を data 層でラップする。
 - 本番課金とデモ課金を混同しない。
 
+## テスト方針
+- ロジックのユニットテストのみ追加する。Widget テスト・Golden テストは不要。
+- test/features/<feature>/<layer>/ に lib と対応するテストを置く。共通テストヘルパーは test/support/ に置く。
+- Controller、Repository、domain の計算・状態遷移・境界値・永続化を優先する。
+- Riverpod は ProviderContainer と override、SharedPreferences は setMockInitialValues で分離する。実機 SDK に依存するロジックは fake を注入して検証する。
+- タイマーの経過時間などは実時間待機に依存せず、必要に応じて時計を注入する。新規ロジックやバグ修正には対応するユニットテストを追加する。
+
 ## 開発・検証
 - 開発は dev、main 反映は PR 経由。main へ直接コミットしない。
 - Flutter の固定バージョンは変更指示なしに更新しない。
 - flutter pub get、flutter analyze、flutter test（テストがある場合）を実行し、実行できない場合は明記する。
-- CI は main/dev の対象変更・PR で自動実行。Android/iOS ビルド・配信は独立した手動ワークフロー。現状の Firebase 配信条件は main のみ。dev 配信を有効にする変更は別途行う。
+- CI は main/dev への push・PR で analyze とテストを自動実行する。main 向け PR と main への push では Android release build と iOS unsigned release build も実行する。手動 CI でも両方を実行する。
+- main へのマージ前に CI の全チェック成功を確認する。マージ後も main の CI 結果を確認する。確認できない場合は成功と報告せず、マージ前であれば保留する。
+- Firebase 配信・署名付き IPA 作成は独立した手動ワークフローのまま維持する。現状の Firebase 配信条件は main のみ。
 - 秘密鍵・署名情報・認証情報は GitHub Secrets に置く。ソースに含めない。
 - 構成を変更した場合はこのファイルも更新する。既存機能の挙動を変える場合は明示する。
