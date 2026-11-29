@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 class Scene {
   final String title, location, sound;
   final String imageAsset;
+  String get bgmAsset => imageAsset.replaceFirst('assets/images/', 'assets/audio/bgm/').replaceFirst('.webp', '.mp3');
   final IconData icon;
   final int hours;
   final bool paid;
