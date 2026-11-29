@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../summer_map/domain/scene.dart';
+import '../../summer_map/presentation/scene_artwork.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key, required this.scene, required this.immersive, required this.playing, required this.onImmersive, required this.onPlay, required this.step, required this.minutes, required this.remaining, required this.running, required this.onMinutes, required this.onTimer, required this.soundControls});
@@ -8,16 +9,10 @@ class HomePage extends StatelessWidget {
   final VoidCallback onImmersive, onPlay, onTimer;
   final ValueChanged<int> step, onMinutes;
   final Widget soundControls;
-  Widget scenery(int i)=>Container(
-    height:immersive?480:330,
-    width:double.infinity,
-    decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
-      colors:i>=5?[const Color(0xff13263e),const Color(0xff34443c)]:[const Color(0xff486b83),const Color(0xff34443c)])),
-    child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
-      Icon(scenes[i].icon,size:92,color:const Color(0xffa7bfa9)),
-      const SizedBox(height:16),Text(scenes[i].location),
-      const Text('風景素材準備中',style:TextStyle(color:Colors.white54)),
-    ]),
+  Widget scenery(int i) => SizedBox(
+    height: immersive ? 480 : 330,
+    width: double.infinity,
+    child: SceneArtwork(scene: scenes[i], fit: BoxFit.contain),
   );
   @override
   Widget build(BuildContext context)=>ListView(children:[
