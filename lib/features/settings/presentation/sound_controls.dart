@@ -14,6 +14,6 @@ class SoundControls extends StatelessWidget {
     volume('BGM',bgm,onBgm),
     volume('環境音',ambient,onAmbient),
     SwitchListTile(title:const Text('風景アニメーション'),value:motion,onChanged:onMotion),
-    const Text('音声・動画は未接続',style:TextStyle(color:Colors.white54)),
+    const Text('環境音・動画は準備中',style:TextStyle(color:Colors.white54)),
   ]);
 }
