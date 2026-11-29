@@ -9,6 +9,7 @@ dependencies:
     sdk: flutter
   flutter_riverpod: ^3.0.0
   material_ui: ^1.0.0
+  just_audio: ^0.10.6
   shared_preferences: ^2.3.0
 dev_dependencies:
   flutter_lints: ^6.0.0
@@ -18,3 +19,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    - assets/audio/bgm/
