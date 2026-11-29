@@ -20,16 +20,19 @@ class BgmController extends Notifier<BgmStatus> {
   int _revision = 0;
   bool _disposed = false;
   String? _loadedAsset;
+  bool _applying = false;
 
   @override
   BgmStatus build() {
     final player = ref.watch(bgmPlayerProvider);
     final subscription = player.playerStates.listen((event) {
-      if (_disposed || _loadedAsset == null) return;
+      if (_disposed || _loadedAsset == null || _applying) return;
       if (state == BgmStatus.loading || state == BgmStatus.error || state == BgmStatus.unavailable) return;
       state = event.playing && event.processingState == ProcessingState.ready
           ? BgmStatus.playing
-          : BgmStatus.paused;
+          : event.playing ? BgmStatus.ready : BgmStatus.paused;
+      // System media controls can change playback outside the Flutter UI.
+      ref.read(sceneProvider.notifier).setPlaying(event.playing);
     });
     final errors = player.errors.listen((_) {
       if (!_disposed && _loadedAsset != null) state = BgmStatus.error;
@@ -54,6 +57,7 @@ class BgmController extends Notifier<BgmStatus> {
     final player = ref.read(bgmPlayerProvider);
     _queue = _queue.then((_) async {
       if (_disposed || revision != _revision) return;
+      _applying = true;
       try {
         if (_loadedAsset != asset) {
           _loadedAsset = null;
@@ -65,7 +69,7 @@ class BgmController extends Notifier<BgmStatus> {
             state = BgmStatus.unavailable;
             return;
           }
-          await player.load(asset);
+          await player.load(asset, scenes[scene.selected].title);
           if (_disposed) return;
           _loadedAsset = asset;
           if (revision != _revision) return;
@@ -73,7 +77,7 @@ class BgmController extends Notifier<BgmStatus> {
         await player.volume(volume);
         if (_disposed || revision != _revision) return;
         if (scene.playing) {
-          state = BgmStatus.ready;
+          state = BgmStatus.playing;
           unawaited(player.play().catchError((Object error, StackTrace stack) {
             if (!_disposed && revision == _revision) state = BgmStatus.error;
           }));
@@ -84,6 +88,8 @@ class BgmController extends Notifier<BgmStatus> {
       } catch (_) {
         _loadedAsset = null;
         if (!_disposed && revision == _revision) state = BgmStatus.error;
+      } finally {
+        _applying = false;
       }
     });
   }
