@@ -1,0 +1,76 @@
+# 開発規約 — Feature First
+
+## 基本方針
+Flutter 3.50.1 (.fvmrc) / Riverpod 3 / Feature First。画面とロジックを分離する。新機能は関連 Feature に追加し、main.dart や app_shell.dart に業務ロジックを集約しない。
+
+## 現在の構成
+```text
+lib/
+  main.dart                         # 初期化・ProviderScope
+  app.dart                          # MaterialApp
+  app_shell.dart                    # ナビゲーション・画面とProviderの接続
+  core/
+    providers/preferences_provider.dart
+    theme/app_theme.dart
+  features/
+    home/presentation/home_page.dart
+    summer_map/
+      domain/scene.dart
+      application/scene_controller.dart
+      presentation/summer_map_page.dart
+      presentation/scene_artwork.dart
+    focus_timer/application/focus_timer_controller.dart
+    focus_records/
+      application/focus_records_controller.dart
+      data/focus_records_repository.dart
+      presentation/focus_records_page.dart
+    purchase/
+      application/purchase_controller.dart
+      data/demo_purchase_repository.dart
+      presentation/purchase_dialog.dart
+    settings/
+      application/sound_settings_controller.dart
+      presentation/settings_page.dart
+      presentation/sound_controls.dart
+    audio/
+      application/bgm_controller.dart
+      data/bgm_player.dart
+  shared/widgets/ad_placeholder.dart
+assets/
+  images/
+  audio/bgm/
+```
+
+## レイヤーの責務
+- presentation: Page / Widget / Dialog。描画、入力受付、画面遷移、コールバック。SDK・永続化・業務判定を直接実装しない。
+- application: Riverpod Provider / Notifier / Controller。状態遷移、ユースケース、Feature間の連携。BuildContext や Widget に依存しない。
+- domain: モデル、値、業務ルール。新規モデルは原則 Flutter UI や外部 SDK に依存させない。既存 Scene の IconData は将来分離する余地がある。
+- data: Repository / Player / 外部 SDK アダプター。取得・保存・再生などの技術的処理を担当。presentation を参照しない。
+- core: アプリ全体で使う初期化、依存性注入、テーマ等。
+- shared: 複数 Feature で利用する汎用 Widget。特定 Feature の業務ロジックを置かない。
+- 必要なレイヤーだけ作る。空ディレクトリや不要な抽象化は作らない。
+
+## Riverpod
+- ProviderScope をエントリポイントに置き、依存は Provider で注入する。
+- 状態変更は原則 NotifierProvider。State は immutable とし、コレクションも外部から変更できないようにする。
+- Provider は担当 Feature の application に置く。共通依存のみ core/providers。
+- UI は ref.watch で購読、イベントは ref.read(provider.notifier) で呼び出す。純粋な Widget は値とコールバックを受け取る。
+- 派生状態は Provider で算出する。select で不要な再描画を抑える。
+- タイマー、プレイヤー、購読は ref.onDispose で解放する。非同期処理の競合・破棄後の更新を防止する。
+- ChangeNotifier や業務状態の setState への逆戻りはしない。局所的な表示状態の setState は許容。
+- コード生成は現時点では導入しない。
+
+## データとアセット
+- SharedPreferences の既存キー (records, demoOwned, demoComplete, bgm, ambient, motion) を維持する。変更には移行処理を用意する。
+- 新規永続化処理は data 層に分離する。既存 sound_settings_controller の直接保存は今後整理する。
+- 風景のアセット対応は Scene に集約する。assets/images/*.webp と assets/audio/bgm/*.mp3 は同じベース名で対応する。
+- 素材未登録時の代替表示と再生不可状態を維持する。BGM は just_audio を data 層でラップする。
+- 本番課金とデモ課金を混同しない。
+
+## 開発・検証
+- 開発は dev、main 反映は PR 経由。main へ直接コミットしない。
+- Flutter の固定バージョンは変更指示なしに更新しない。
+- flutter pub get、flutter analyze、flutter test（テストがある場合）を実行し、実行できない場合は明記する。
+- CI は main/dev の対象変更・PR で自動実行。Android/iOS ビルド・配信は独立した手動ワークフロー。現状の Firebase 配信条件は main のみ。dev 配信を有効にする変更は別途行う。
+- 秘密鍵・署名情報・認証情報は GitHub Secrets に置く。ソースに含めない。
+- 構成を変更した場合はこのファイルも更新する。既存機能の挙動を変える場合は明示する。

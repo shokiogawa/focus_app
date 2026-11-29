@@ -40,6 +40,7 @@ jobs:
           assert n == 1, 'Expected one applicationId'
           p.write_text(s)
           PY
+          python3 scripts/configure_background_audio.py android
           flutter pub get
       - run: flutter analyze
       - name: Tests if present
