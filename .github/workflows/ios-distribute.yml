@@ -38,6 +38,7 @@ jobs:
           assert n > 0, 'Expected bundle identifiers'
           p.write_text(s)
           PY
+          python3 scripts/configure_background_audio.py ios
           flutter pub get
       - name: Verify unsigned iOS build
         run: flutter build ios --release --no-codesign --build-number "${{ github.run_number }}"
