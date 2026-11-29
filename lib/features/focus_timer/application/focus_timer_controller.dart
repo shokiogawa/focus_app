@@ -1,46 +1,45 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../focus_records/application/focus_records_controller.dart';
 
-class FocusTimerController extends ChangeNotifier {
-  FocusTimerController(this.onFinish);
-  final void Function(int) onFinish;
-  int minutes = 25;
-  int remaining = 1500;
+typedef FocusTimerState = ({int minutes, int remaining, bool running});
+final focusTimerProvider = NotifierProvider<FocusTimerController, FocusTimerState>(FocusTimerController.new);
+
+class FocusTimerController extends Notifier<FocusTimerState> {
   DateTime? _started, _deadline;
   Timer? _timer;
-  bool get running => _started != null;
+  @override
+  FocusTimerState build() {
+    ref.onDispose(() => _timer?.cancel());
+    return (minutes: 25, remaining: 1500, running: false);
+  }
   void select(int value) {
-    if (running) return;
-    minutes = value;
-    remaining = value * 60;
-    notifyListeners();
+    if (state.running || value <= 0) return;
+    state = (minutes: value, remaining: value * 60, running: false);
   }
   void toggle() {
-    if (running) { finish(); return; }
+    if (state.running) { finish(); return; }
+    final minutes = state.minutes;
     _started = DateTime.now();
     _deadline = _started!.add(Duration(minutes: minutes));
-    remaining = minutes * 60;
+    state = (minutes: minutes, remaining: minutes * 60, running: true);
     _timer = Timer.periodic(const Duration(milliseconds: 250), (_) {
       final left = (_deadline!.difference(DateTime.now()).inMilliseconds / 1000).ceil();
       if (left <= 0) {
         finish();
-      } else if (left != remaining) {
-        remaining = left;
-        notifyListeners();
+      } else if (left != state.remaining) {
+        state = (minutes: minutes, remaining: left, running: true);
       }
     });
-    notifyListeners();
   }
   void finish() {
-    if (!running) return;
+    if (!state.running) return;
+    final minutes = state.minutes;
     final elapsed = DateTime.now().difference(_started!).inSeconds.clamp(0, minutes * 60).toInt();
     _timer?.cancel();
     _started = null;
     _deadline = null;
-    remaining = minutes * 60;
-    onFinish(elapsed);
-    notifyListeners();
+    state = (minutes: minutes, remaining: minutes * 60, running: false);
+    ref.read(focusRecordsProvider.notifier).add(elapsed);
   }
-  @override
-  void dispose() { _timer?.cancel(); super.dispose(); }
 }
