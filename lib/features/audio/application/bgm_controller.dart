@@ -43,8 +43,8 @@ class BgmController extends Notifier<BgmStatus> {
       unawaited(subscription.cancel());
       unawaited(errors.cancel());
     });
-    ref.listen(sceneProvider.select((s) => (s.selected, s.playing)), (_, _) => _schedule());
-    ref.listen(soundSettingsProvider.select((s) => s.bgm), (_, _) => _schedule());
+    ref.listen(sceneProvider.select((s) => (s.selected, s.playing)), (previous, next) => _schedule());
+    ref.listen(soundSettingsProvider.select((s) => s.bgm), (previous, next) => _schedule());
     Future<void>.microtask(() { if (!_disposed) _schedule(); });
     return BgmStatus.loading;
   }
