@@ -13,10 +13,10 @@ jobs:
   android:
     runs-on: ubuntu-latest
     env:
-      FIREBASE_APP_ID: ${{ secrets.FIREBASE_ANDROID_APP_ID }}
+      FIREBASE_APP_ID: ${{ vars.FIREBASE_ANDROID_APP_ID || secrets.FIREBASE_ANDROID_APP_ID || '1:283697202355:android:3a90a83f5633388fe5dcc6' }}
       FIREBASE_CREDENTIALS: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
       TESTERS: ${{ secrets.FIREBASE_TESTERS }}
-      ANDROID_PACKAGE_ID: ${{ vars.ANDROID_PACKAGE_ID || 'com.example.focus_app' }}
+      ANDROID_PACKAGE_ID: ${{ vars.ANDROID_PACKAGE_ID || 'com.shokiogawa.focusapp' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -34,6 +34,15 @@ jobs:
             flutter create --platforms=android --project-name focus_app --org "${ANDROID_PACKAGE_ID%.*}" --no-pub .
             rm -f test/widget_test.dart
           fi
+          python3 - <<'PY'
+          import os, pathlib, re
+          files = [p for p in pathlib.Path('android/app').glob('build.gradle*') if p.is_file()]
+          assert len(files) == 1, 'Expected one app Gradle file'
+          p = files[0]
+          s, n = re.subn(r'(applicationId\s*(?:=\s*)?["\'])[^"\']+(["\'])', lambda m: m[1] + os.environ['ANDROID_PACKAGE_ID'] + m[2], p.read_text())
+          assert n == 1, 'Expected one applicationId'
+          p.write_text(s)
+          PY
           flutter pub get
       - run: flutter analyze
       - name: Tests if present
