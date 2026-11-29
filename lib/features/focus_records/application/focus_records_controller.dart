@@ -1,19 +1,31 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/providers/preferences_provider.dart';
 import '../data/focus_records_repository.dart';
-class FocusRecordsController extends ChangeNotifier {
-  FocusRecordsController(this.repository);
-  final FocusRecordsRepository repository;
-  int period = 1;
-  int get totalSeconds => repository.secondsSince(null);
-  int get count => repository.records.length;
-  String get totalLabel => repository.fmt(totalSeconds);
-  String get periodLabel {
+
+typedef FocusRecordsState = ({int period, int totalSeconds, int count, String totalLabel, String periodLabel, List<({String duration,String date})> history});
+final focusRecordsRepositoryProvider = Provider<FocusRecordsRepository>((ref) => FocusRecordsRepository(ref.watch(preferencesProvider)));
+final focusRecordsProvider = NotifierProvider<FocusRecordsController, FocusRecordsState>(FocusRecordsController.new);
+
+class FocusRecordsController extends Notifier<FocusRecordsState> {
+  @override
+  FocusRecordsState build() => _snapshot(ref.watch(focusRecordsRepositoryProvider), 1);
+
+  FocusRecordsState _snapshot(FocusRecordsRepository repository, int period) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final start = [today, today.subtract(Duration(days: today.weekday - 1)), DateTime(now.year, now.month)][period];
-    return repository.fmt(repository.secondsSince(start));
+    final total = repository.secondsSince(null);
+    return (period: period, totalSeconds: total, count: repository.records.length,
+      totalLabel: repository.fmt(total), periodLabel: repository.fmt(repository.secondsSince(start)),
+      history: List.unmodifiable(repository.records.reversed.take(20).map((r) => (duration: repository.fmt(int.tryParse(r.split('|').last) ?? 0), date: r.split('|').first.split('T').first))));
   }
-  List<({String duration,String date})> get history => repository.records.reversed.take(20).map((r) => (duration: repository.fmt(int.tryParse(r.split('|').last) ?? 0), date: r.split('|').first.split('T').first)).toList();
-  void selectPeriod(int value) { period = value; notifyListeners(); }
-  void add(int seconds) { repository.add(seconds); notifyListeners(); }
+  void selectPeriod(int value) {
+    if (value < 0 || value > 2) return;
+    state = _snapshot(ref.read(focusRecordsRepositoryProvider), value);
+  }
+  void add(int seconds) {
+    final repository = ref.read(focusRecordsRepositoryProvider);
+    repository.add(seconds);
+    state = _snapshot(repository, state.period);
+  }
 }
