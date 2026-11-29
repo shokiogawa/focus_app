@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'features/home/presentation/home_page.dart';
+import 'features/audio/application/bgm_controller.dart';
 import 'features/summer_map/domain/scene.dart';
 import 'features/summer_map/application/scene_controller.dart';
 import 'features/summer_map/presentation/summer_map_page.dart';
@@ -42,6 +43,8 @@ class SummerHome extends ConsumerWidget {
   }
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Keep the player active while switching between tabs.
+    ref.watch(bgmProvider.select((_) => true));
     final page = ref.watch(navigationProvider);
     final immersive = ref.watch(sceneProvider.select((s) => s.immersive));
     return Scaffold(
@@ -51,9 +54,10 @@ class SummerHome extends ConsumerWidget {
           case 0:
             final scene = ref.watch(sceneProvider);
             final timer = ref.watch(focusTimerProvider);
+            final bgm = ref.watch(bgmProvider);
             final sc = ref.read(sceneProvider.notifier);
             final tc = ref.read(focusTimerProvider.notifier);
-            return HomePage(scene: scene.selected, immersive: scene.immersive, playing: scene.playing, onImmersive: sc.toggleImmersive, onPlay: sc.togglePlay, step: sc.step, minutes: timer.minutes, remaining: timer.remaining, running: timer.running, onMinutes: tc.select, onTimer: tc.toggle, soundControls: const _SoundControls());
+            return HomePage(bgmStatus: bgm, scene: scene.selected, immersive: scene.immersive, playing: scene.playing, onImmersive: sc.toggleImmersive, onPlay: sc.togglePlay, step: sc.step, minutes: timer.minutes, remaining: timer.remaining, running: timer.running, onMinutes: tc.select, onTimer: tc.toggle, soundControls: const _SoundControls());
           case 1:
             final unlocked = ref.watch(unlockedScenesProvider);
             return SummerMapPage(filter: ref.watch(sceneFilterProvider), onFilter: ref.read(sceneFilterProvider.notifier).select, unlocked: unlocked.contains, choose: (i) => choose(ref, i), purchase: (i) => purchase(context, ref, i), complete: ref.watch(purchaseProvider.select((s) => s.complete)));
