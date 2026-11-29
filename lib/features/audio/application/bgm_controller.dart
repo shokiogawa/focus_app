@@ -1,0 +1,90 @@
+import 'dart:async';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:just_audio/just_audio.dart';
+import '../../settings/application/sound_settings_controller.dart';
+import '../../summer_map/application/scene_controller.dart';
+import '../../summer_map/domain/scene.dart';
+import '../data/bgm_player.dart';
+
+enum BgmStatus { loading, unavailable, ready, playing, paused, error }
+final bgmPlayerProvider = Provider<BgmPlayer>((ref) {
+  final player = BgmPlayer();
+  ref.onDispose(() => unawaited(player.dispose()));
+  return player;
+});
+final bgmProvider = NotifierProvider<BgmController, BgmStatus>(BgmController.new);
+
+class BgmController extends Notifier<BgmStatus> {
+  Future<void> _queue = Future<void>.value();
+  int _revision = 0;
+  bool _disposed = false;
+  String? _loadedAsset;
+
+  @override
+  BgmStatus build() {
+    final player = ref.watch(bgmPlayerProvider);
+    final subscription = player.playerStates.listen((event) {
+      if (_disposed || _loadedAsset == null) return;
+      if (state == BgmStatus.loading || state == BgmStatus.error || state == BgmStatus.unavailable) return;
+      state = event.playing && event.processingState == ProcessingState.ready
+          ? BgmStatus.playing
+          : BgmStatus.paused;
+    });
+    final errors = player.errors.listen((_) {
+      if (!_disposed && _loadedAsset != null) state = BgmStatus.error;
+    });
+    ref.onDispose(() {
+      _disposed = true;
+      _revision++;
+      unawaited(subscription.cancel());
+      unawaited(errors.cancel());
+    });
+    ref.listen(sceneProvider.select((s) => (s.selected, s.playing)), (_, _) => _schedule());
+    ref.listen(soundSettingsProvider.select((s) => s.bgm), (_, _) => _schedule());
+    Future<void>.microtask(() { if (!_disposed) _schedule(); });
+    return BgmStatus.loading;
+  }
+
+  void _schedule() {
+    final revision = ++_revision;
+    final scene = ref.read(sceneProvider);
+    final volume = ref.read(soundSettingsProvider).bgm;
+    final asset = scenes[scene.selected].bgmAsset;
+    final player = ref.read(bgmPlayerProvider);
+    _queue = _queue.then((_) async {
+      if (_disposed || revision != _revision) return;
+      try {
+        if (_loadedAsset != asset) {
+          _loadedAsset = null;
+          state = BgmStatus.loading;
+          await player.stop();
+          final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+          if (_disposed || revision != _revision) return;
+          if (!manifest.listAssets().contains(asset)) {
+            state = BgmStatus.unavailable;
+            return;
+          }
+          await player.load(asset);
+          if (_disposed) return;
+          _loadedAsset = asset;
+          if (revision != _revision) return;
+        }
+        await player.volume(volume);
+        if (_disposed || revision != _revision) return;
+        if (scene.playing) {
+          state = BgmStatus.ready;
+          unawaited(player.play().catchError((Object error, StackTrace stack) {
+            if (!_disposed && revision == _revision) state = BgmStatus.error;
+          }));
+        } else {
+          await player.pause();
+          if (!_disposed && revision == _revision) state = BgmStatus.paused;
+        }
+      } catch (_) {
+        _loadedAsset = null;
+        if (!_disposed && revision == _revision) state = BgmStatus.error;
+      }
+    });
+  }
+}
