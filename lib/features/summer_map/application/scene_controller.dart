@@ -3,6 +3,13 @@ import '../../focus_records/application/focus_records_controller.dart';
 import '../../purchase/application/purchase_controller.dart';
 import '../domain/scene.dart';
 
+const sceneGoalSeconds = 3600;
+final completedScenesProvider = Provider<Set<int>>((ref) {
+  final seconds = ref.watch(focusRecordsProvider.select((s) => s.sceneSeconds));
+  return Set.unmodifiable(List.generate(scenes.length, (i) => i)
+      .where((i) => (seconds[i] ?? 0) >= sceneGoalSeconds));
+});
+
 typedef SceneState = ({int selected, bool playing, bool immersive});
 final unlockedScenesProvider = Provider<Set<int>>((ref) {
   final seconds = ref.watch(focusRecordsProvider.select((s) => s.totalSeconds));

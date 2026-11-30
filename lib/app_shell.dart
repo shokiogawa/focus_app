@@ -32,6 +32,7 @@ class SummerHome extends ConsumerWidget {
   const SummerHome({super.key});
   void choose(WidgetRef ref, int i) {
     if (!ref.read(unlockedScenesProvider).contains(i)) return;
+    if (ref.read(focusTimerProvider).running && ref.read(sceneProvider).selected != i) return;
     ref.read(sceneProvider.notifier).choose(i);
     ref.read(navigationProvider.notifier).select(0);
   }
@@ -47,9 +48,18 @@ class SummerHome extends ConsumerWidget {
     ref.watch(bgmProvider.select((_) => true));
     final page = ref.watch(navigationProvider);
     final immersive = ref.watch(sceneProvider.select((s) => s.immersive));
+    final home = page == 0;
+    ref.listen(completedScenesProvider, (previous, next) {
+      if (previous == null) return;
+      final newlyCompleted = next.difference(previous);
+      if (newlyCompleted.isEmpty) return;
+      final title = scenes[newlyCompleted.first].title;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('思い出を達成しました！ $title')));
+    });
     return Scaffold(
-      appBar: immersive ? null : AppBar(title: const Text('あの夏のつづき'), actions: [IconButton(onPressed: () => ref.read(navigationProvider.notifier).select(3), icon: const Icon(Icons.settings_outlined))]),
-      body: SafeArea(child: Consumer(builder: (context, ref, _) {
+      extendBody: home,
+      appBar: home || immersive ? null : AppBar(title: const Text('あの夏のつづき'), actions: [IconButton(onPressed: () => ref.read(navigationProvider.notifier).select(3), icon: const Icon(Icons.settings_outlined))]),
+      body: Consumer(builder: (context, ref, _) {
         switch (page) {
           case 0:
             final scene = ref.watch(sceneProvider);
@@ -57,19 +67,25 @@ class SummerHome extends ConsumerWidget {
             final bgm = ref.watch(bgmProvider);
             final sc = ref.read(sceneProvider.notifier);
             final tc = ref.read(focusTimerProvider.notifier);
-            return HomePage(bgmStatus: bgm, scene: scene.selected, immersive: scene.immersive, playing: scene.playing, onImmersive: sc.toggleImmersive, onPlay: sc.togglePlay, step: sc.step, minutes: timer.minutes, remaining: timer.remaining, running: timer.running, onMinutes: tc.select, onTimer: tc.toggle, soundControls: const _SoundControls());
+            return HomePage(bgmStatus: bgm, scene: scene.selected, immersive: scene.immersive, playing: scene.playing, onImmersive: sc.toggleImmersive, onPlay: sc.togglePlay, step: sc.step, minutes: timer.minutes, remaining: timer.remaining, running: timer.running, onMinutes: tc.select, onTimer: () => tc.toggle(scene: scene.selected), soundControls: const _SoundControls());
           case 1:
             final unlocked = ref.watch(unlockedScenesProvider);
-            return SummerMapPage(filter: ref.watch(sceneFilterProvider), onFilter: ref.read(sceneFilterProvider.notifier).select, unlocked: unlocked.contains, choose: (i) => choose(ref, i), purchase: (i) => purchase(context, ref, i), complete: ref.watch(purchaseProvider.select((s) => s.complete)));
+            return SafeArea(child: SummerMapPage(sceneSeconds: ref.watch(focusRecordsProvider.select((s) => s.sceneSeconds)), completedScenes: ref.watch(completedScenesProvider), filter: ref.watch(sceneFilterProvider), onFilter: ref.read(sceneFilterProvider.notifier).select, unlocked: unlocked.contains, choose: (i) {
+              if (ref.read(focusTimerProvider).running && ref.read(sceneProvider).selected != i) {
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('集中を終了してから場所を変更してください')));
+                return;
+              }
+              choose(ref, i);
+            }, purchase: (i) => purchase(context, ref, i), complete: ref.watch(purchaseProvider.select((s) => s.complete))));
           case 2:
             final records = ref.watch(focusRecordsProvider);
-            return FocusRecordsPage(period: records.period, onPeriod: ref.read(focusRecordsProvider.notifier).selectPeriod, totalLabel: records.totalLabel, periodLabel: records.periodLabel, count: records.count, history: records.history, complete: ref.watch(purchaseProvider.select((s) => s.complete)));
+            return SafeArea(child: FocusRecordsPage(period: records.period, onPeriod: ref.read(focusRecordsProvider.notifier).selectPeriod, totalLabel: records.totalLabel, periodLabel: records.periodLabel, count: records.count, history: records.history, complete: ref.watch(purchaseProvider.select((s) => s.complete))));
           default:
             final purchases = ref.watch(purchaseProvider);
-            return SettingsPage(soundControls: const _SoundControls(), ownedCount: purchases.owned.length, complete: purchases.complete);
+            return SafeArea(child: SettingsPage(soundControls: const _SoundControls(), ownedCount: purchases.owned.length, complete: purchases.complete));
         }
-      })),
-      bottomNavigationBar: immersive ? null : NavigationBar(selectedIndex: page, onDestinationSelected: ref.read(navigationProvider.notifier).select, destinations: const [
+      }),
+      bottomNavigationBar: immersive ? null : NavigationBar(backgroundColor: home ? const Color(0xcc141917) : null, selectedIndex: page, onDestinationSelected: ref.read(navigationProvider.notifier).select, destinations: const [
         NavigationDestination(icon: Icon(Icons.home_outlined), label: 'ホーム'),
         NavigationDestination(icon: Icon(Icons.map_outlined), label: '夏めぐり'),
         NavigationDestination(icon: Icon(Icons.bar_chart), label: '記録'),
