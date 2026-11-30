@@ -7,6 +7,19 @@ import '../../../support/test_container.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test('completion requires 60 minutes on the same scene', () async {
+    final c = await testContainer();
+    final records = c.read(focusRecordsProvider.notifier);
+    records.add(1800, scene: 0);
+    records.add(1800, scene: 5);
+    expect(c.read(completedScenesProvider), isEmpty);
+    records.add(1799, scene: 0);
+    expect(c.read(completedScenesProvider), isEmpty);
+    records.add(1, scene: 0);
+    expect(c.read(completedScenesProvider), {0});
+    records.add(1800, scene: 5);
+    expect(c.read(completedScenesProvider), {0, 5});
+  });
   test('initial scene and unlocked scenes', () async {
     final c = await testContainer();
     expect(c.read(sceneProvider), (selected: 5, playing: true, immersive: false));
