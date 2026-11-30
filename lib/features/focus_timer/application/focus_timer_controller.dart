@@ -7,6 +7,7 @@ final focusTimerProvider = NotifierProvider<FocusTimerController, FocusTimerStat
 
 class FocusTimerController extends Notifier<FocusTimerState> {
   DateTime? _started, _deadline;
+  int? _scene;
   Timer? _timer;
   @override
   FocusTimerState build() {
@@ -17,9 +18,10 @@ class FocusTimerController extends Notifier<FocusTimerState> {
     if (state.running || value <= 0) return;
     state = (minutes: value, remaining: value * 60, running: false);
   }
-  void toggle() {
+  void toggle({int? scene}) {
     if (state.running) { finish(); return; }
     final minutes = state.minutes;
+    _scene = scene;
     _started = DateTime.now();
     _deadline = _started!.add(Duration(minutes: minutes));
     state = (minutes: minutes, remaining: minutes * 60, running: true);
@@ -40,6 +42,7 @@ class FocusTimerController extends Notifier<FocusTimerState> {
     _started = null;
     _deadline = null;
     state = (minutes: minutes, remaining: minutes * 60, running: false);
-    ref.read(focusRecordsProvider.notifier).add(elapsed);
+    ref.read(focusRecordsProvider.notifier).add(elapsed, scene: _scene);
+    _scene = null;
   }
 }
