@@ -17,7 +17,7 @@ class FocusRecordsController extends Notifier<FocusRecordsState> {
     final total = repository.secondsSince(null);
     return (period: period, totalSeconds: total, sceneSeconds: repository.sceneSeconds, count: repository.records.length,
       totalLabel: repository.fmt(total), periodLabel: repository.fmt(repository.secondsSince(start)),
-      history: List.unmodifiable(repository.records.reversed.take(20).map((r) => (duration: repository.fmt(int.tryParse(r.split('|').elementAtOrNull(1) ?? '') ?? 0), date: r.split('|').first.split('T').first))));
+      history: List.unmodifiable(repository.records.reversed.take(20).map((r) => (duration: repository.fmt(int.tryParse(r.split('|').length > 1 ? r.split('|')[1] : '') ?? 0), date: r.split('|').first.split('T').first))));
   }
   void selectPeriod(int value) {
     if (value < 0 || value > 2) return;
