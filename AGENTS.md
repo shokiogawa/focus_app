@@ -84,3 +84,9 @@ assets/
 - Firebase 配信・署名付き IPA 作成は独立した手動ワークフローのまま維持する。現状の Firebase 配信条件は main のみ。
 - 秘密鍵・署名情報・認証情報は GitHub Secrets に置く。ソースに含めない。
 - 構成を変更した場合はこのファイルも更新する。既存機能の挙動を変える場合は明示する。
+
+## 素材同期
+- Google Drive の focus_app_assets/{images,bgm,ambient,videos} から scripts/sync_drive_assets.py で素材を取得し、対応する assets/ 以下へ変換する。
+- 認証情報は GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON に保管する。Drive は閲覧権限のみ。未登録の素材を削除しない。
+- Sync Drive assets は毎日03:23 JSTまたは手動実行。dev にのみ変更をコミットする。GITHUB_TOKEN による push は通常の push CI を起動しないため、main 反映前に PR を作成または更新し、対象コミットの全 CI を確認する。
+- 環境音と動画のファイル同期は再生機能とは別。素材名は画像・BGM・動画で Scene のベース名を共通にする。
