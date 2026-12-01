@@ -23,9 +23,9 @@ class FocusRecordsController extends Notifier<FocusRecordsState> {
     if (value < 0 || value > 2) return;
     state = _snapshot(ref.read(focusRecordsRepositoryProvider), value);
   }
-  void add(int seconds, {int? scene}) {
+  void add(int seconds, {int? scene, DateTime? sessionStart}) {
     final repository = ref.read(focusRecordsRepositoryProvider);
-    repository.add(seconds, scene: scene);
+    repository.add(seconds, scene: scene, sessionStart: sessionStart);
     state = _snapshot(repository, state.period);
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:focus_app/core/providers/preferences_provider.dart';
 import 'package:focus_app/features/focus_timer/application/focus_timer_controller.dart';
 import 'package:focus_app/features/focus_records/application/focus_records_controller.dart';
 import '../../../support/test_container.dart';
@@ -31,5 +32,27 @@ void main() {
     final c = await testContainer();
     c.read(focusTimerProvider.notifier).finish();
     expect(c.read(focusRecordsProvider).count, 0);
+  });
+  test('restores expired session and records it only once', () async {
+    final started = DateTime.now().subtract(const Duration(hours: 2));
+    final c = await testContainer();
+    final prefs = c.read(preferencesProvider);
+    await prefs.setString('active_focus_session_v1', '${started.toIso8601String()}|60|2');
+    final timer = c.read(focusTimerProvider.notifier);
+    expect(c.read(focusTimerProvider).running, isTrue);
+    timer.refresh();
+    timer.refresh();
+    timer.finish();
+    expect(c.read(focusRecordsProvider).sceneSeconds[2], 3600);
+    expect(c.read(focusRecordsProvider).count, 1);
+    expect(prefs.getString('active_focus_session_v1'), isNull);
+  });
+  test('restored running timer uses deadline rather than tick count', () async {
+    final c = await testContainer();
+    final prefs = c.read(preferencesProvider);
+    await prefs.setString('active_focus_session_v1', '${DateTime.now().subtract(const Duration(minutes: 5)).toIso8601String()}|25|1');
+    final timer = c.read(focusTimerProvider.notifier);
+    timer.refresh();
+    expect(c.read(focusTimerProvider).remaining, inInclusiveRange(1198, 1200));
   });
 }
