@@ -5,9 +5,11 @@ class FocusRecordsRepository {
   final SharedPreferences prefs;
   final List<String> records;
 
-  void add(int seconds, {int? scene}) {
+  void add(int seconds, {int? scene, DateTime? sessionStart}) {
     if (seconds <= 0) return;
-    records.add('${DateTime.now().toIso8601String()}|$seconds${scene == null ? '' : '|$scene'}');
+    final timestamp = (sessionStart ?? DateTime.now()).toIso8601String();
+    if (sessionStart != null && records.any((r) => r.split('|').first == timestamp)) return;
+    records.add('$timestamp|$seconds${scene == null ? '' : '|$scene'}');
     prefs.setStringList('records', records);
   }
   int secondsSince(DateTime? cutoff){
