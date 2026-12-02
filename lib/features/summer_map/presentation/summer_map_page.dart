@@ -1,3 +1,4 @@
+import '../../../core/localization/strings.dart';
 import 'package:material_ui/material_ui.dart';
 import '../domain/scene.dart';
 import '../application/scene_controller.dart';
@@ -24,17 +25,17 @@ class _SummerMapPageState extends State<SummerMapPage> {
     final visible = List.generate(scenes.length, (i) => i).where((i) => widget.filter == 0 || (widget.filter == 1 && !scenes[i].paid) || (widget.filter == 2 && scenes[i].paid)).toList();
     final selected = visible.contains(_selected) ? _selected : null;
     return ListView(padding: const EdgeInsets.all(16), children: [
-      Text('夏めぐり', style: Theme.of(context).textTheme.headlineMedium),
-      const Text('あの日の夏を、少しずつ取り戻そう。'),
+      Text(tr(context, '夏めぐり'), style: Theme.of(context).textTheme.headlineMedium),
+      Text(tr(context, 'あの日の夏を、少しずつ取り戻そう。')),
       const SizedBox(height: 12),
-      Text('思い出の達成 ${widget.completedScenes.length} / ${scenes.length}'),
+      Text(bilingual(context, '思い出の達成 ${widget.completedScenes.length} / ${scenes.length}', 'Memories ${widget.completedScenes.length} / ${scenes.length}')),
       const SizedBox(height: 6),
       LinearProgressIndicator(value: widget.completedScenes.length / scenes.length, color: const Color(0xffbfd6a4), backgroundColor: const Color(0xff34483a)),
       const SizedBox(height: 16),
-      SegmentedButton<int>(segments: const [
-        ButtonSegment(value: 0, label: Text('すべて')),
-        ButtonSegment(value: 1, label: Text('日常')),
-        ButtonSegment(value: 2, label: Text('特別な夏')),
+      SegmentedButton<int>(segments: [
+        ButtonSegment(value: 0, label: Text(tr(context, 'すべて'))),
+        ButtonSegment(value: 1, label: Text(tr(context, '日常'))),
+        ButtonSegment(value: 2, label: Text(tr(context, '特別な夏'))),
       ], selected: {widget.filter}, onSelectionChanged: (s) {
         setState(() => _selected = null);
         widget.onFilter(s.first);
@@ -72,7 +73,7 @@ class _SummerMapPageState extends State<SummerMapPage> {
           achieved: widget.completedScenes.contains(selected), unlocked: widget.unlocked(selected),
           onTap: widget.unlocked(selected) ? () => widget.choose(selected) : scenes[selected].paid ? () => widget.purchase(selected) : null),
       ],
-      if (!widget.complete) Card(child: ListTile(title: const Text('特別な夏 コンプリートセット'), subtitle: const Text('3風景＋広告解除・980円'), onTap: () => widget.purchase(6))),
+      if (!widget.complete) Card(child: ListTile(title: Text(tr(context, '特別な夏 コンプリートセット')), subtitle: Text(tr(context, '3風景＋広告解除・980円')), onTap: () => widget.purchase(6))),
       AdPlaceholder(hidden: widget.complete),
     ]);
   }
@@ -89,9 +90,9 @@ class _MapNode extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scene = scenes[index];
-    final status = achieved ? '達成！' : unlocked ? '${seconds ~/ 60} / 60分' : scene.paid ? '特別な夏' : '累計${scene.hours}時間で解放';
+    final status = achieved ? tr(context, '達成！') : unlocked ? bilingual(context, '${seconds ~/ 60} / 60分', '${seconds ~/ 60} / 60 min') : scene.paid ? tr(context, '特別な夏') : bilingual(context, '累計${scene.hours}時間で解放', 'Unlock at ${scene.hours} h');
     final accent = achieved ? const Color(0xffc8e2ae) : scene.paid ? const Color(0xffd4b775) : const Color(0xffa7bfa9);
-    return Semantics(button: true, selected: selected, label: '${scene.title}、$status', child: GestureDetector(
+    return Semantics(button: true, selected: selected, label: '${tr(context, scene.title)} · $status', child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -119,7 +120,7 @@ class _MapNode extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 7),
-        Text(scene.location, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xffedf3e6))),
+        Text(tr(context, scene.location), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xffedf3e6))),
         Text(status, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, color: accent)),
         if (unlocked) ...[
           const SizedBox(height: 4),
@@ -139,10 +140,10 @@ class _SceneDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final scene = scenes[index];
     return Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(scene.title, style: Theme.of(context).textTheme.titleMedium),
-      Text(achieved ? '達成済み' : unlocked ? 'あと${((sceneGoalSeconds - seconds).clamp(0, sceneGoalSeconds) / 60).ceil()}分で達成' : scene.paid ? '480円・買い切り' : '累計${scene.hours}時間で解放'),
+      Text(tr(context, scene.title), style: Theme.of(context).textTheme.titleMedium),
+      Text(achieved ? tr(context, '達成済み') : unlocked ? bilingual(context, 'あと${((sceneGoalSeconds - seconds).clamp(0, sceneGoalSeconds) / 60).ceil()}分で達成', '${((sceneGoalSeconds - seconds).clamp(0, sceneGoalSeconds) / 60).ceil()} min left') : scene.paid ? tr(context, '480円・買い切り') : bilingual(context, '累計${scene.hours}時間で解放', 'Unlock at ${scene.hours} h')),
       const SizedBox(height: 8),
-      SizedBox(width: double.infinity, child: FilledButton(onPressed: onTap, child: Text(unlocked ? 'この風景へ行く' : scene.paid ? '購入して解放' : '未解放'))),
+      SizedBox(width: double.infinity, child: FilledButton(onPressed: onTap, child: Text(unlocked ? tr(context, 'この風景へ行く') : scene.paid ? tr(context, '購入して解放') : tr(context, '未解放')))),
     ])));
   }
 }
