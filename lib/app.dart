@@ -1,3 +1,4 @@
+import 'core/localization/strings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/providers/preferences_provider.dart';
@@ -9,7 +10,9 @@ class SummerApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
-    title: 'あの夏のつづき',
+    onGenerateTitle: (context) => tr(context, 'あの夏のつづき'),
+    supportedLocales: const [Locale('ja'), Locale('en')],
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
     theme: AppTheme.dark,
     home: const _WelcomeGate(),
   );
@@ -60,22 +63,22 @@ class _WelcomeGateState extends ConsumerState<_WelcomeGate> {
           padding: const EdgeInsets.all(24),
           child: Column(
             children: [
-              Align(alignment: Alignment.centerRight, child: TextButton(onPressed: _saving ? null : _complete, child: const Text('スキップ'))),
+              Align(alignment: Alignment.centerRight, child: TextButton(onPressed: _saving ? null : _complete, child: Text(tr(context, 'スキップ')))),
               Expanded(child: Center(child: SingleChildScrollView(child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(_icons[_page], size: 80),
                   const SizedBox(height: 24),
-                  Text(_titles[_page], style: Theme.of(context).textTheme.headlineSmall, textAlign: TextAlign.center),
+                  Text(tr(context, _titles[_page]), style: Theme.of(context).textTheme.headlineSmall, textAlign: TextAlign.center),
                   const SizedBox(height: 16),
-                  Text(_details[_page], textAlign: TextAlign.center),
+                  Text(tr(context, _details[_page]), textAlign: TextAlign.center),
                 ],
               )))),
               Text('${_page + 1} / 3'),
               const SizedBox(height: 16),
               FilledButton(onPressed: _saving ? null : () {
                 if (_page == 2) { _complete(); } else { setState(() => _page++); }
-              }, child: Text(_page == 2 ? 'はじめる' : '次へ')),
+              }, child: Text(_page == 2 ? tr(context, 'はじめる') : tr(context, '次へ'))),
             ],
           ),
         ),
