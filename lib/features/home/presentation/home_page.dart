@@ -19,12 +19,14 @@ class HomePage extends StatelessWidget {
   String get clock => '${(remaining ~/ 60).toString().padLeft(2, '0')}:${(remaining % 60).toString().padLeft(2, '0')}';
 
   Widget _journey(BuildContext context) {
-    final previous = scene > 0 ? scene - 1 : null;
-    final next = scene + 1 < scenes.length ? scene + 1 : null;
+    final available = unlocked.toList()..sort();
+    final before = available.where((i) => i < scene);
+    final after = available.where((i) => i > scene);
+    final previous = before.isEmpty ? null : before.last;
+    final next = after.isEmpty ? (scene + 1 < scenes.length ? scene + 1 : null) : after.first;
     Widget destination(int? index, bool back) {
-      final enabled = index != null && unlocked.contains(index) && !running;
       return Expanded(child: TextButton(
-        onPressed: enabled ? () => onChoose(index) : null,
+        onPressed: index != null && unlocked.contains(index) && !running ? () => onChoose(index) : null,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Icon(back ? Icons.chevron_left : Icons.chevron_right),
           Text(tr(context, back ? '前のエリア' : '次のエリア')),
