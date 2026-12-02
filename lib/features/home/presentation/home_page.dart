@@ -1,18 +1,48 @@
+import '../../../core/localization/strings.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../summer_map/domain/scene.dart';
 import '../../audio/application/bgm_controller.dart';
 import '../../summer_map/presentation/scene_artwork.dart';
 
 class HomePage extends StatelessWidget {
-  const HomePage({super.key, required this.bgmStatus, required this.scene, required this.immersive, required this.playing, required this.onImmersive, required this.onPlay, required this.step, required this.minutes, required this.remaining, required this.running, required this.onMinutes, required this.onTimer, required this.soundControls});
+  const HomePage({super.key, required this.bgmStatus, required this.scene, required this.immersive, required this.playing, required this.onImmersive, required this.onPlay, required this.step, required this.minutes, required this.remaining, required this.running, required this.onMinutes, required this.onTimer, required this.soundControls, required this.unlocked, required this.completed, required this.onMap, required this.onChoose});
   final BgmStatus bgmStatus;
   final int scene, minutes, remaining;
   final bool immersive, playing, running;
   final VoidCallback onImmersive, onPlay, onTimer;
   final ValueChanged<int> step, onMinutes;
   final Widget soundControls;
+  final Set<int> unlocked, completed;
+  final VoidCallback onMap;
+  final ValueChanged<int> onChoose;
 
   String get clock => '${(remaining ~/ 60).toString().padLeft(2, '0')}:${(remaining % 60).toString().padLeft(2, '0')}';
+
+  Widget _journey(BuildContext context) {
+    final previous = scene > 0 ? scene - 1 : null;
+    final next = scene + 1 < scenes.length ? scene + 1 : null;
+    Widget destination(int? index, bool back) {
+      final enabled = index != null && unlocked.contains(index) && !running;
+      return Expanded(child: TextButton(
+        onPressed: enabled ? () => onChoose(index) : null,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Icon(back ? Icons.chevron_left : Icons.chevron_right),
+          Text(tr(context, back ? '前のエリア' : '次のエリア')),
+          if (index != null) Text(tr(context, scenes[index].location), textAlign: TextAlign.center, maxLines: 2),
+          if (index != null && !unlocked.contains(index)) const Icon(Icons.lock_outline, size: 14),
+        ]),
+      ));
+    }
+    return Card(child: Padding(padding: const EdgeInsets.all(8), child: Column(children: [
+      Text('${tr(context, '現在地')} · ${scene + 1} / ${scenes.length} · ${tr(context, scenes[scene].location)}', textAlign: TextAlign.center),
+      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        for (var i = 0; i < scenes.length; i++) Padding(padding: const EdgeInsets.all(3), child: Icon(
+          i == scene ? Icons.radio_button_checked : completed.contains(i) ? Icons.check_circle : Icons.circle_outlined,
+          size: 14, color: i == scene ? Theme.of(context).colorScheme.primary : completed.contains(i) ? Colors.lightGreen : Colors.white54)),
+      ]),
+      Row(children: [destination(previous, true), IconButton(tooltip: tr(context, 'マップ'), onPressed: onMap, icon: const Icon(Icons.map_outlined)), destination(next, false)]),
+    ])));
+  }
 
   @override
   Widget build(BuildContext context) => Stack(fit: StackFit.expand, children: [
@@ -30,36 +60,35 @@ class HomePage extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: (constraints.maxHeight - 32).clamp(0.0, double.infinity).toDouble()),
             child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-              Text(scenes[scene].title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall),
+              Text(tr(context, scenes[scene].title), textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height: 4),
-              Text(scenes[scene].sound),
+              Text(tr(context, scenes[scene].sound)),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                IconButton(onPressed: running ? null : () => step(-1), icon: const Icon(Icons.skip_previous)),
                 IconButton.filled(onPressed: bgmStatus == BgmStatus.unavailable ? null : onPlay, icon: Icon(playing ? Icons.pause : Icons.play_arrow)),
-                IconButton(onPressed: running ? null : () => step(1), icon: const Icon(Icons.skip_next)),
-                IconButton(tooltip: 'サウンド設定', icon: const Icon(Icons.tune), onPressed: () => showModalBottomSheet<void>(
+                IconButton(tooltip: tr(context, 'サウンド設定'), icon: const Icon(Icons.tune), onPressed: () => showModalBottomSheet<void>(
                   context: context, builder: (_) => SafeArea(child: Padding(padding: const EdgeInsets.all(20), child: SingleChildScrollView(child: soundControls))),
                 )),
               ]),
+              _journey(context),
               Text(switch (bgmStatus) {
-                BgmStatus.loading => 'BGM 読み込み中',
-                BgmStatus.unavailable => 'BGM 素材準備中',
-                BgmStatus.ready => 'BGM 再生準備完了',
-                BgmStatus.playing => 'BGM 再生中',
-                BgmStatus.paused => 'BGM 一時停止中',
-                BgmStatus.error => 'BGM 再生エラー',
+                BgmStatus.loading => tr(context, 'BGM 読み込み中'),
+                BgmStatus.unavailable => tr(context, 'BGM 素材準備中'),
+                BgmStatus.ready => tr(context, 'BGM 再生準備完了'),
+                BgmStatus.playing => tr(context, 'BGM 再生中'),
+                BgmStatus.paused => tr(context, 'BGM 一時停止中'),
+                BgmStatus.error => tr(context, 'BGM 再生エラー'),
               }, style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: 12),
-              const Text('集中タイマー'),
+              Text(tr(context, '集中タイマー')),
               Text(clock, style: Theme.of(context).textTheme.displayMedium),
-              DropdownButton<int>(value: minutes, items: [15, 25, 30, 45, 60].map((v) => DropdownMenuItem(value: v, child: Text('$v分'))).toList(), onChanged: running ? null : (v) { if (v != null) onMinutes(v); }),
-              SizedBox(width: double.infinity, child: FilledButton(onPressed: onTimer, child: Text(running ? '集中を終了' : '集中を始める'))),
+              DropdownButton<int>(value: minutes, items: [15, 25, 30, 45, 60].map((v) => DropdownMenuItem(value: v, child: Text(bilingual(context, '$v分', '$v min')))).toList(), onChanged: running ? null : (v) { if (v != null) onMinutes(v); }),
+              SizedBox(width: double.infinity, child: FilledButton(onPressed: onTimer, child: Text(running ? tr(context, '集中を終了') : tr(context, '集中を始める')))),
             ]),
           ),
         );
       })),
     SafeArea(child: Align(alignment: Alignment.topRight, child: IconButton(
-      tooltip: immersive ? '操作を表示' : '没入モード',
+      tooltip: immersive ? tr(context, '操作を表示') : tr(context, '没入モード'),
       onPressed: onImmersive,
       icon: Icon(immersive ? Icons.fullscreen_exit : Icons.fullscreen, color: Colors.white),
     ))),
