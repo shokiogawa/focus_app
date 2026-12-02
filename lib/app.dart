@@ -1,4 +1,3 @@
-import 'package:flutter_localizations/flutter_localizations.dart' as l10n;
 import 'core/localization/strings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,7 +12,7 @@ class SummerApp extends StatelessWidget {
     debugShowCheckedModeBanner: false,
     onGenerateTitle: (context) => tr(context, 'あの夏のつづき'),
     supportedLocales: const [Locale('ja'), Locale('en')],
-    localizationsDelegates: l10n.GlobalMaterialLocalizations.delegates,
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
     theme: AppTheme.dark,
     home: const _WelcomeGate(),
   );
