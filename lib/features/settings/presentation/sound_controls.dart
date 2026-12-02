@@ -1,3 +1,4 @@
+import '../../../core/localization/strings.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SoundControls extends StatelessWidget {
@@ -12,8 +13,8 @@ class SoundControls extends StatelessWidget {
   @override
   Widget build(BuildContext context)=>Column(children:[
     volume('BGM',bgm,onBgm),
-    volume('環境音',ambient,onAmbient),
-    SwitchListTile(title:const Text('風景アニメーション'),value:motion,onChanged:onMotion),
-    const Text('環境音・動画は準備中',style:TextStyle(color:Colors.white54)),
+    volume(tr(context, '環境音'),ambient,onAmbient),
+    SwitchListTile(title:Text(tr(context, '風景アニメーション')),value:motion,onChanged:onMotion),
+    Text(tr(context, '環境音・動画は準備中'),style:TextStyle(color:Colors.white54)),
   ]);
 }
