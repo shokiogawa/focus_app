@@ -1,3 +1,4 @@
+import '../../../core/localization/strings.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -7,12 +8,12 @@ class SettingsPage extends StatelessWidget {
   final bool complete;
   @override
   Widget build(BuildContext context)=>ListView(padding:const EdgeInsets.all(20),children:[
-    Text('設定',style:Theme.of(context).textTheme.headlineMedium),
+    Text(tr(context, '設定'),style:Theme.of(context).textTheme.headlineMedium),
     soundControls,const Divider(),
-    const ListTile(title:Text('外観'),subtitle:Text('ダークテーマ')),
-    ListTile(title:const Text('購入済み風景（デモ）'),subtitle:Text('$ownedCount種類')),
-    ListTile(title:const Text('広告'),subtitle:Text(complete?'解除済み':'表示あり')),
-    const ListTile(title:Text('あの夏のつづき'),subtitle:Text('v0.1.0 サンプル')),
+    ListTile(title:Text(tr(context, '外観')),subtitle:Text(tr(context, 'ダークテーマ'))),
+    ListTile(title:Text(tr(context, '購入済み風景（デモ）')),subtitle:Text(bilingual(context, '$ownedCount種類', '$ownedCount scenes'))),
+    ListTile(title:Text(tr(context, '広告')),subtitle:Text(complete?tr(context, '解除済み'):tr(context, '表示あり'))),
+    ListTile(title:Text(tr(context, 'あの夏のつづき')),subtitle:Text(tr(context, 'v0.1.0 サンプル'))),
   ]);
 
 }
