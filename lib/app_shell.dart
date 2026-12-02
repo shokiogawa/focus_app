@@ -68,7 +68,7 @@ class SummerHome extends ConsumerWidget {
             final bgm = ref.watch(bgmProvider);
             final sc = ref.read(sceneProvider.notifier);
             final tc = ref.read(focusTimerProvider.notifier);
-            return HomePage(bgmStatus: bgm, scene: scene.selected, immersive: scene.immersive, playing: scene.playing, onImmersive: sc.toggleImmersive, onPlay: sc.togglePlay, step: sc.step, minutes: timer.minutes, remaining: timer.remaining, running: timer.running, onMinutes: tc.select, onTimer: () => tc.toggle(scene: scene.selected), soundControls: const _SoundControls(), unlocked: ref.watch(unlockedScenesProvider), completed: ref.watch(completedScenesProvider), onMap: () => ref.read(navigationProvider.notifier).select(1), onChoose: (i) => choose(ref, i));
+            return HomePage(bgmStatus: bgm, scene: scene.selected, immersive: scene.immersive, playing: scene.playing, onImmersive: sc.toggleImmersive, onPlay: sc.togglePlay, minutes: timer.minutes, remaining: timer.remaining, running: timer.running, onMinutes: tc.select, onTimer: () => tc.toggle(scene: scene.selected), soundControls: const _SoundControls(), unlocked: ref.watch(unlockedScenesProvider), completed: ref.watch(completedScenesProvider), onMap: () => ref.read(navigationProvider.notifier).select(1), onChoose: (i) => choose(ref, i));
           case 1:
             final unlocked = ref.watch(unlockedScenesProvider);
             return SafeArea(child: SummerMapPage(sceneSeconds: ref.watch(focusRecordsProvider.select((s) => s.sceneSeconds)), completedScenes: ref.watch(completedScenesProvider), filter: ref.watch(sceneFilterProvider), onFilter: ref.read(sceneFilterProvider.notifier).select, unlocked: unlocked.contains, choose: (i) {
@@ -87,10 +87,10 @@ class SummerHome extends ConsumerWidget {
         }
       }),
       bottomNavigationBar: immersive ? null : NavigationBar(backgroundColor: home ? const Color(0xcc141917) : null, selectedIndex: page, onDestinationSelected: ref.read(navigationProvider.notifier).select, destinations: [
-        NavigationDestination(icon: Icon(Icons.home_outlined), label: tr(context, 'ホーム')),
-        NavigationDestination(icon: Icon(Icons.map_outlined), label: tr(context, '夏めぐり')),
-        NavigationDestination(icon: Icon(Icons.bar_chart), label: tr(context, '記録')),
-        NavigationDestination(icon: Icon(Icons.settings_outlined), label: tr(context, '設定')),
+        NavigationDestination(icon: const Icon(Icons.home_outlined), label: tr(context, 'ホーム')),
+        NavigationDestination(icon: const Icon(Icons.map_outlined), label: tr(context, '夏めぐり')),
+        NavigationDestination(icon: const Icon(Icons.bar_chart), label: tr(context, '記録')),
+        NavigationDestination(icon: const Icon(Icons.settings_outlined), label: tr(context, '設定')),
       ]),
     );
   }
