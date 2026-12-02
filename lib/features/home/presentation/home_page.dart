@@ -5,10 +5,14 @@ import '../../audio/application/bgm_controller.dart';
 import '../../summer_map/presentation/scene_artwork.dart';
 
 class HomePage extends StatelessWidget {
-  const HomePage({super.key, required this.bgmStatus, required this.scene, required this.immersive, required this.playing, required this.onImmersive, required this.onPlay, required this.minutes, required this.remaining, required this.running, required this.onMinutes, required this.onTimer, required this.soundControls, required this.unlocked, required this.completed, required this.onMap, required this.onChoose});
+  const HomePage({super.key, required this.bgmStatus, required this.scene, required this.immersive, required this.playing, required this.onImmersive, required this.onPlay, required this.minutes, required this.remaining, required this.running, required this.onMinutes, required this.onTimer, required this.soundControls, required this.unlocked, required this.completed, required this.onMap, required this.onChoose, required this.paused, required this.pomodoro, required this.resting, required this.breakMinutes, required this.onPause, required this.onPomodoro, required this.onBreak});
   final BgmStatus bgmStatus;
   final int scene, minutes, remaining;
-  final bool immersive, playing, running;
+  final bool immersive, playing, running, paused, pomodoro, resting;
+  final int breakMinutes;
+  final VoidCallback onPause;
+  final ValueChanged<bool> onPomodoro;
+  final ValueChanged<int> onBreak;
   final VoidCallback onImmersive, onPlay, onTimer;
   final ValueChanged<int> onMinutes;
   final Widget soundControls;
@@ -17,6 +21,24 @@ class HomePage extends StatelessWidget {
   final ValueChanged<int> onChoose;
 
   String get clock => '${(remaining ~/ 60).toString().padLeft(2, '0')}:${(remaining % 60).toString().padLeft(2, '0')}';
+
+  Future<void> _durationDialog(BuildContext context, bool rest) async {
+    var value = rest ? breakMinutes : minutes;
+    final max = rest ? 60 : 180;
+    final result = await showDialog<int>(context: context, builder: (c) => StatefulBuilder(builder: (c, setState) => AlertDialog(
+      title: Text(rest ? bilingual(c, '休憩時間', 'Break duration') : bilingual(c, '集中時間', 'Focus duration')),
+      content: Column(mainAxisSize: MainAxisSize.min, children: [
+        Text(bilingual(c, '$value分', '$value min')),
+        Slider(value: value.toDouble(), min: 1, max: max.toDouble(), divisions: max - 1, onChanged: (v) => setState(() => value = v.round())),
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          IconButton(onPressed: value > 1 ? () => setState(() => value--) : null, icon: const Icon(Icons.remove)),
+          IconButton(onPressed: value < max ? () => setState(() => value++) : null, icon: const Icon(Icons.add)),
+        ]),
+      ]),
+      actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(bilingual(c, '取消', 'Cancel'))), FilledButton(onPressed: () => Navigator.pop(c, value), child: Text(bilingual(c, '設定', 'Set')))],
+    )));
+    if (result != null) (rest ? onBreak : onMinutes)(result);
+  }
 
   Widget _journey(BuildContext context) {
     final available = unlocked.toList()..sort();
@@ -81,10 +103,12 @@ class HomePage extends StatelessWidget {
                 BgmStatus.error => tr(context, 'BGM 再生エラー'),
               }, style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: 12),
-              Text(tr(context, '集中タイマー')),
+              Text(resting ? bilingual(context, '休憩タイマー', 'Break timer') : tr(context, '集中タイマー')),
+              if (!running && !resting) SwitchListTile(title: Text(bilingual(context, 'ポモドーロ', 'Pomodoro')), value: pomodoro, onChanged: onPomodoro),
               Text(clock, style: Theme.of(context).textTheme.displayMedium),
-              DropdownButton<int>(value: minutes, items: [15, 25, 30, 45, 60].map((v) => DropdownMenuItem(value: v, child: Text(bilingual(context, '$v分', '$v min')))).toList(), onChanged: running ? null : (v) { if (v != null) onMinutes(v); }),
-              SizedBox(width: double.infinity, child: FilledButton(onPressed: onTimer, child: Text(running ? tr(context, '集中を終了') : tr(context, '集中を始める')))),
+              if (!running && !resting) Wrap(spacing: 8, children: [TextButton(onPressed: () => _durationDialog(context, false), child: Text(bilingual(context, '集中 $minutes分', 'Focus $minutes min'))), if (pomodoro) TextButton(onPressed: () => _durationDialog(context, true), child: Text(bilingual(context, '休憩 $breakMinutes分', 'Break $breakMinutes min')))]),
+              if (running) OutlinedButton(onPressed: onPause, child: Text(paused ? bilingual(context, '再開', 'Resume') : bilingual(context, '一時停止', 'Pause'))),
+              SizedBox(width: double.infinity, child: FilledButton(onPressed: onTimer, child: Text(resting ? (running ? bilingual(context, '休憩を終了', 'End break') : bilingual(context, '休憩を始める', 'Start break')) : running ? tr(context, '集中を終了') : tr(context, '集中を始める')))),
             ]),
           ),
         );
