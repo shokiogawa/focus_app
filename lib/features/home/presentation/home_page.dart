@@ -5,12 +5,12 @@ import '../../audio/application/bgm_controller.dart';
 import '../../summer_map/presentation/scene_artwork.dart';
 
 class HomePage extends StatelessWidget {
-  const HomePage({super.key, required this.bgmStatus, required this.scene, required this.immersive, required this.playing, required this.onImmersive, required this.onPlay, required this.step, required this.minutes, required this.remaining, required this.running, required this.onMinutes, required this.onTimer, required this.soundControls, required this.unlocked, required this.completed, required this.onMap, required this.onChoose});
+  const HomePage({super.key, required this.bgmStatus, required this.scene, required this.immersive, required this.playing, required this.onImmersive, required this.onPlay, required this.minutes, required this.remaining, required this.running, required this.onMinutes, required this.onTimer, required this.soundControls, required this.unlocked, required this.completed, required this.onMap, required this.onChoose});
   final BgmStatus bgmStatus;
   final int scene, minutes, remaining;
   final bool immersive, playing, running;
   final VoidCallback onImmersive, onPlay, onTimer;
-  final ValueChanged<int> step, onMinutes;
+  final ValueChanged<int> onMinutes;
   final Widget soundControls;
   final Set<int> unlocked, completed;
   final VoidCallback onMap;
