@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'core/localization/strings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -50,6 +51,13 @@ class SummerHome extends ConsumerWidget {
     final page = ref.watch(navigationProvider);
     final immersive = ref.watch(sceneProvider.select((s) => s.immersive));
     final home = page == 0;
+    ref.listen(focusTimerProvider.select((s) => s.completion), (previous, next) {
+      if (previous == null || next == previous) return;
+      SystemSound.play(SystemSoundType.alert);
+      HapticFeedback.mediumImpact();
+      final resting = ref.read(focusTimerProvider).resting;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(resting ? bilingual(context, '集中完了！休憩しましょう', 'Focus complete! Take a break.') : bilingual(context, 'タイマー完了！', 'Timer complete!'))));
+    });
     ref.listen(completedScenesProvider, (previous, next) {
       if (previous == null) return;
       final newlyCompleted = next.difference(previous);
@@ -68,7 +76,7 @@ class SummerHome extends ConsumerWidget {
             final bgm = ref.watch(bgmProvider);
             final sc = ref.read(sceneProvider.notifier);
             final tc = ref.read(focusTimerProvider.notifier);
-            return HomePage(bgmStatus: bgm, scene: scene.selected, immersive: scene.immersive, playing: scene.playing, onImmersive: sc.toggleImmersive, onPlay: sc.togglePlay, minutes: timer.minutes, remaining: timer.remaining, running: timer.running, onMinutes: tc.select, onTimer: () => tc.toggle(scene: scene.selected), soundControls: const _SoundControls(), unlocked: ref.watch(unlockedScenesProvider), completed: ref.watch(completedScenesProvider), onMap: () => ref.read(navigationProvider.notifier).select(1), onChoose: (i) => choose(ref, i));
+            return HomePage(bgmStatus: bgm, scene: scene.selected, immersive: scene.immersive, playing: scene.playing, onImmersive: sc.toggleImmersive, onPlay: sc.togglePlay, minutes: timer.minutes, remaining: timer.remaining, running: timer.running, paused: timer.paused, pomodoro: timer.pomodoro, resting: timer.resting, breakMinutes: timer.breakMinutes, onPause: tc.pauseOrResume, onPomodoro: tc.setPomodoro, onBreak: tc.selectBreak, onMinutes: tc.select, onTimer: () => tc.toggle(scene: scene.selected), soundControls: const _SoundControls(), unlocked: ref.watch(unlockedScenesProvider), completed: ref.watch(completedScenesProvider), onMap: () => ref.read(navigationProvider.notifier).select(1), onChoose: (i) => choose(ref, i));
           case 1:
             final unlocked = ref.watch(unlockedScenesProvider);
             return SafeArea(child: SummerMapPage(sceneSeconds: ref.watch(focusRecordsProvider.select((s) => s.sceneSeconds)), completedScenes: ref.watch(completedScenesProvider), filter: ref.watch(sceneFilterProvider), onFilter: ref.read(sceneFilterProvider.notifier).select, unlocked: unlocked.contains, choose: (i) {
