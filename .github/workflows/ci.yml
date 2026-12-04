@@ -21,6 +21,7 @@ jobs:
           flutter-version-file: .fvmrc
           channel: stable
           cache: true
+      - run: python3 scripts/generate_preview_audio.py
       - run: flutter pub get
       - run: flutter analyze
       - name: Tests if present
@@ -49,6 +50,7 @@ jobs:
             rm -f test/widget_test.dart
           fi
           python3 scripts/configure_background_audio.py android
+          python3 scripts/generate_preview_audio.py
           flutter pub get
       - run: flutter build apk --release
   ios:
@@ -70,5 +72,6 @@ jobs:
             rm -f test/widget_test.dart
           fi
           python3 scripts/configure_background_audio.py ios
+          python3 scripts/generate_preview_audio.py
           flutter pub get
       - run: flutter build ios --release --no-codesign
