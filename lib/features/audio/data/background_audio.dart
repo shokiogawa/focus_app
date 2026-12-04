@@ -9,7 +9,7 @@ Future<void> initializeBackgroundAudio() async {
     config: const AudioServiceConfig(
       androidNotificationChannelId: 'com.shokiogawa.focusapp.channel.audio',
       androidNotificationChannelName: 'あの夏のつづき BGM',
-      androidNotificationOngoing: true,
+      androidNotificationOngoing: false,
       androidStopForegroundOnPause: false,
     ),
   );
