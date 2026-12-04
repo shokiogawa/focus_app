@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../focus_records/application/focus_records_controller.dart';
-import '../../purchase/application/purchase_controller.dart';
 import '../domain/scene.dart';
 
 const sceneGoalSeconds = 3600;
@@ -11,11 +10,9 @@ final completedScenesProvider = Provider<Set<int>>((ref) {
 });
 
 typedef SceneState = ({int selected, bool playing, bool immersive});
-final unlockedScenesProvider = Provider<Set<int>>((ref) {
-  final seconds = ref.watch(focusRecordsProvider.select((s) => s.totalSeconds));
-  final owned = ref.watch(purchaseProvider.select((s) => s.owned));
-  return Set<int>.unmodifiable(List.generate(scenes.length, (i) => i).where((i) => scenes[i].paid ? owned.contains(i) : seconds >= scenes[i].hours * 3600));
-});
+// Preview release: all scenes are accessible; preserve scene metadata for future releases.
+final unlockedScenesProvider = Provider<Set<int>>((ref) =>
+    Set<int>.unmodifiable(List.generate(scenes.length, (i) => i)));
 final sceneProvider = NotifierProvider<SceneController, SceneState>(SceneController.new);
 
 class SceneController extends Notifier<SceneState> {
