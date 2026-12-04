@@ -79,7 +79,7 @@ const _english = <String, String>{
   "木の葉・鳥の声": "Leaves and birds",
   "夏休みの夜、自習": "Summer night study",
   "夜の勉強部屋": "Night study room",
-  "夜の虫・扇風機": "Night insects and fan",
+  "ページをめくる音・扇風機": "Page turns and fan",
   "二人の勉強会": "Studying together",
   "幼馴染と夜の勉強": "Study with a childhood friend",
   "鉛筆・夜の虫": "Pencils and night insects",
