@@ -66,7 +66,7 @@ class SummerHome extends ConsumerWidget {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(bilingual(context, '思い出を達成しました！ $title', 'Memory completed! $title'))));
     });
     return Scaffold(
-      extendBody: home,
+      extendBody: false,
       appBar: home || immersive ? null : AppBar(title: Text(tr(context, 'あの夏のつづき')), actions: [IconButton(onPressed: () => ref.read(navigationProvider.notifier).select(3), icon: const Icon(Icons.settings_outlined))]),
       body: Consumer(builder: (context, ref, _) {
         switch (page) {
