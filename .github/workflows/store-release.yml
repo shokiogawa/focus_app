@@ -32,6 +32,7 @@ jobs:
             rm -f test/widget_test.dart
           fi
           python3 scripts/configure_background_audio.py android
+          python3 scripts/generate_preview_audio.py
           flutter pub get
       - run: flutter analyze
       - run: flutter test
