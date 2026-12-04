@@ -33,6 +33,7 @@ def generate(name, seed, chords):
     write(ROOT / 'assets/audio/bgm' / (name+'.wav'), array('h', (int(max(-1,min(1,x))*32767) for x in music)))
     ambience = array('h')
     low = 0.0
+    paper = 0.0
     for j in range(n):
         t = j / RATE
         low = .97*low + .03*rng.uniform(-1,1)
@@ -46,9 +47,13 @@ def generate(name, seed, chords):
             boom = math.exp(-((t%16)/.45)**2)
             x = .18*low + .12*pulse*low + .13*boom*math.sin(TAU*48*t)
         else:
-            # Fan-like hum and sporadic night insect chirps.
-            x = .12*low + .025*math.sin(TAU*90*t) + .015*math.sin(TAU*180*t)
-            x += .035*max(0,math.sin(TAU*t/4))**8*math.sin(TAU*3100*t)
+            # Quiet fan and gentle paper rustle at 8, 23 and 38 seconds.
+            noise = rng.uniform(-1, 1)
+            paper = .65*paper + .35*noise
+            phase = (t-8) % 15
+            envelope = math.sin(math.pi*phase/.85)**2 if 0 <= phase < .85 else 0
+            x = .065*low + .012*math.sin(TAU*90*t) + .005*math.sin(TAU*180*t)
+            x += .085*envelope*paper
         fade = min(1,j/(RATE*.05),(n-1-j)/(RATE*.05))
         ambience.append(int(max(-1,min(1,x*fade))*32767))
     write(ROOT / 'assets/audio/ambient' / (name+'.wav'), ambience)
