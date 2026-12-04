@@ -73,7 +73,7 @@ class _SummerMapPageState extends State<SummerMapPage> {
           achieved: widget.completedScenes.contains(selected), unlocked: widget.unlocked(selected),
           onTap: widget.unlocked(selected) ? () => widget.choose(selected) : scenes[selected].paid ? () => widget.purchase(selected) : null),
       ],
-      if (!widget.complete) Card(child: ListTile(title: Text(tr(context, '特別な夏 コンプリートセット')), subtitle: Text(tr(context, '3風景＋広告解除・980円')), onTap: () => widget.purchase(6))),
+      if (!widget.complete && List.generate(scenes.length, (i) => i).any((i) => scenes[i].paid && !widget.unlocked(i))) Card(child: ListTile(title: Text(tr(context, '特別な夏 コンプリートセット')), subtitle: Text(tr(context, '3風景＋広告解除・980円')), onTap: () => widget.purchase(6))),
       AdPlaceholder(hidden: widget.complete),
     ]);
   }
