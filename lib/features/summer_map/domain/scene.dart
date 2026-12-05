@@ -4,6 +4,7 @@ class Scene {
   final String title, location, sound;
   final String imageAsset;
   String get bgmAsset => imageAsset.replaceFirst('assets/images/', 'assets/audio/bgm/').replaceFirst('.webp', '.mp3');
+  String get videoAsset => imageAsset.replaceFirst('assets/images/', 'assets/videos/').replaceFirst('.webp', '.mp4');
   final IconData icon;
   final int hours;
   final bool paid;

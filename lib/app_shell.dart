@@ -67,7 +67,7 @@ class SummerHome extends ConsumerWidget {
             final bgm = ref.watch(bgmProvider);
             final sc = ref.read(sceneProvider.notifier);
             final tc = ref.read(focusTimerProvider.notifier);
-            return HomePage(bgmStatus: bgm, scene: scene.selected, immersive: scene.immersive, playing: scene.playing, onImmersive: sc.toggleImmersive, onPlay: sc.togglePlay, step: sc.step, minutes: timer.minutes, remaining: timer.remaining, running: timer.running, onMinutes: tc.select, onTimer: () => tc.toggle(scene: scene.selected), soundControls: const _SoundControls());
+            return HomePage(motion: ref.watch(soundSettingsProvider.select((s) => s.motion)), bgmStatus: bgm, scene: scene.selected, immersive: scene.immersive, playing: scene.playing, onImmersive: sc.toggleImmersive, onPlay: sc.togglePlay, step: sc.step, minutes: timer.minutes, remaining: timer.remaining, running: timer.running, onMinutes: tc.select, onTimer: () => tc.toggle(scene: scene.selected), soundControls: const _SoundControls());
           case 1:
             final unlocked = ref.watch(unlockedScenesProvider);
             return SafeArea(child: SummerMapPage(sceneSeconds: ref.watch(focusRecordsProvider.select((s) => s.sceneSeconds)), completedScenes: ref.watch(completedScenesProvider), filter: ref.watch(sceneFilterProvider), onFilter: ref.read(sceneFilterProvider.notifier).select, unlocked: unlocked.contains, choose: (i) {
