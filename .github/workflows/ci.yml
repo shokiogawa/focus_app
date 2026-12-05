@@ -12,21 +12,11 @@ concurrency:
   cancel-in-progress: true
 jobs:
   check:
-    name: Analyze and test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version-file: .fvmrc
-          channel: stable
-          cache: true
-      - run: python3 scripts/generate_preview_audio.py
-      - run: flutter pub get
-      - run: flutter analyze
-      - name: Tests if present
-        run: |
-          if [ -d test ] && find test -name '*_test.dart' -print -quit | grep -q .; then flutter test; fi
+    uses: shokiogawa/mobile-app-platform/.github/workflows/flutter-ci.yml@b01557353197ce446d9aeddae81a8be1cd26b92c
+    with:
+      flutter-version-file: .fvmrc
+      prepare-command: python3 scripts/generate_preview_audio.py
+      skip-empty-tests: true
   android:
     name: Android release build
     needs: check
