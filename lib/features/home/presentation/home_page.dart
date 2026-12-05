@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import '../../summer_map/domain/scene.dart';
 import '../../audio/application/bgm_controller.dart';
-import '../../summer_map/presentation/scene_artwork.dart';
+import 'scene_motion_background.dart';
 
 class HomePage extends StatelessWidget {
-  const HomePage({super.key, required this.bgmStatus, required this.scene, required this.immersive, required this.playing, required this.onImmersive, required this.onPlay, required this.step, required this.minutes, required this.remaining, required this.running, required this.onMinutes, required this.onTimer, required this.soundControls});
+  const HomePage({super.key, required this.motion, required this.bgmStatus, required this.scene, required this.immersive, required this.playing, required this.onImmersive, required this.onPlay, required this.step, required this.minutes, required this.remaining, required this.running, required this.onMinutes, required this.onTimer, required this.soundControls});
   final BgmStatus bgmStatus;
   final int scene, minutes, remaining;
-  final bool immersive, playing, running;
+  final bool immersive, playing, running, motion;
   final VoidCallback onImmersive, onPlay, onTimer;
   final ValueChanged<int> step, onMinutes;
   final Widget soundControls;
@@ -16,7 +16,7 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Stack(fit: StackFit.expand, children: [
-    SceneArtwork(scene: scenes[scene], fit: BoxFit.cover),
+    SceneMotionBackground(scene: scenes[scene], enabled: motion),
     if (!immersive)
       const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
         begin: Alignment.topCenter, end: Alignment.bottomCenter,
