@@ -17,7 +17,7 @@ SCENES = set(re.findall(r"assets/images/([a-z_]+)\.webp", (ROOT / "lib/features/
 RULES = {
     "images": ("assets/images", ".webp", {".png", ".jpg", ".jpeg", ".webp"}),
     "bgm": ("assets/audio/bgm", ".mp3", {".wav", ".mp3", ".ogg", ".m4a", ".flac"}),
-    "ambient": ("assets/audio/ambient", ".ogg", {".wav", ".mp3", ".ogg", ".m4a", ".flac"}),
+    "ambient": ("assets/audio/ambient", ".m4a", {".wav", ".mp3", ".ogg", ".m4a", ".flac"}),
     "videos": ("assets/videos", ".mp4", {".mp4", ".mov", ".webm"}),
 }
 SCOPE = "https://www.googleapis.com/auth/drive.readonly"
@@ -43,7 +43,7 @@ def convert(source, target, kind):
     else:
         options = {
             "bgm": ["-vn", "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "44100"],
-            "ambient": ["-vn", "-c:a", "libvorbis", "-q:a", "4", "-ar", "44100"],
+            "ambient": ["-vn", "-c:a", "aac", "-b:a", "128k", "-ar", "44100"],
             "videos": ["-an", "-vf", "scale=trunc(iw*min(1\\,1920/iw)/2)*2:trunc(ih*min(1\\,1920/iw)/2)*2", "-c:v", "libx264", "-crf", "24", "-pix_fmt", "yuv420p", "-movflags", "+faststart"],
         }[kind]
         subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(source), *options, str(target)], check=True)

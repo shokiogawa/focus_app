@@ -129,14 +129,14 @@ class _SceneMotionBackgroundState extends State<SceneMotionBackground>
   Widget build(BuildContext context) {
     final player = _player;
     return Stack(fit: StackFit.expand, children: [
-      SceneArtwork(scene: widget.scene),
+      SceneArtwork(scene: widget.scene, fit: BoxFit.contain),
       if (player != null && player.value.isInitialized)
         AnimatedOpacity(
           opacity: _visible ? 1 : 0,
           duration: const Duration(milliseconds: 300),
           child: ClipRect(
             child: FittedBox(
-              fit: BoxFit.cover,
+              fit: BoxFit.contain,
               child: SizedBox(
                 width: player.value.size.width,
                 height: player.value.size.height,

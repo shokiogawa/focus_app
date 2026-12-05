@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'core/localization/strings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'features/home/presentation/home_page.dart';
@@ -37,7 +39,7 @@ class SummerHome extends ConsumerWidget {
     ref.read(navigationProvider.notifier).select(0);
   }
   Future<void> purchase(BuildContext context, WidgetRef ref, int i) async {
-    final option = await showPurchaseDialog(context, scenes[i].title);
+    final option = await showPurchaseDialog(context, tr(context, scenes[i].title));
     if (!context.mounted || option == null) return;
     await ref.read(purchaseProvider.notifier).purchase(i, option);
     if (context.mounted) choose(ref, i);
@@ -49,16 +51,23 @@ class SummerHome extends ConsumerWidget {
     final page = ref.watch(navigationProvider);
     final immersive = ref.watch(sceneProvider.select((s) => s.immersive));
     final home = page == 0;
+    ref.listen(focusTimerProvider.select((s) => s.completion), (previous, next) {
+      if (previous == null || next == previous) return;
+      SystemSound.play(SystemSoundType.alert);
+      HapticFeedback.mediumImpact();
+      final resting = ref.read(focusTimerProvider).resting;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(resting ? bilingual(context, '集中完了！休憩しましょう', 'Focus complete! Take a break.') : bilingual(context, 'タイマー完了！', 'Timer complete!'))));
+    });
     ref.listen(completedScenesProvider, (previous, next) {
       if (previous == null) return;
       final newlyCompleted = next.difference(previous);
       if (newlyCompleted.isEmpty) return;
-      final title = scenes[newlyCompleted.first].title;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('思い出を達成しました！ $title')));
+      final title = tr(context, scenes[newlyCompleted.first].title);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(bilingual(context, '思い出を達成しました！ $title', 'Memory completed! $title'))));
     });
     return Scaffold(
-      extendBody: home,
-      appBar: home || immersive ? null : AppBar(title: const Text('あの夏のつづき'), actions: [IconButton(onPressed: () => ref.read(navigationProvider.notifier).select(3), icon: const Icon(Icons.settings_outlined))]),
+      extendBody: false,
+      appBar: home || immersive ? null : AppBar(title: Text(tr(context, 'あの夏のつづき')), actions: [IconButton(onPressed: () => ref.read(navigationProvider.notifier).select(3), icon: const Icon(Icons.settings_outlined))]),
       body: Consumer(builder: (context, ref, _) {
         switch (page) {
           case 0:
@@ -67,12 +76,12 @@ class SummerHome extends ConsumerWidget {
             final bgm = ref.watch(bgmProvider);
             final sc = ref.read(sceneProvider.notifier);
             final tc = ref.read(focusTimerProvider.notifier);
-            return HomePage(motion: ref.watch(soundSettingsProvider.select((s) => s.motion)), bgmStatus: bgm, scene: scene.selected, immersive: scene.immersive, playing: scene.playing, onImmersive: sc.toggleImmersive, onPlay: sc.togglePlay, step: sc.step, minutes: timer.minutes, remaining: timer.remaining, running: timer.running, onMinutes: tc.select, onTimer: () => tc.toggle(scene: scene.selected), soundControls: const _SoundControls());
+            return HomePage(motion: ref.watch(soundSettingsProvider.select((s) => s.motion)), bgmStatus: bgm, scene: scene.selected, immersive: scene.immersive, playing: scene.playing, onImmersive: sc.toggleImmersive, onPlay: sc.togglePlay, minutes: timer.minutes, remaining: timer.remaining, running: timer.running, paused: timer.paused, pomodoro: timer.pomodoro, resting: timer.resting, breakMinutes: timer.breakMinutes, onPause: tc.pauseOrResume, onPomodoro: tc.setPomodoro, onBreak: tc.selectBreak, onMinutes: tc.select, onTimer: () => tc.toggle(scene: scene.selected), soundControls: const _SoundControls(), unlocked: ref.watch(unlockedScenesProvider), completed: ref.watch(completedScenesProvider), onMap: () => ref.read(navigationProvider.notifier).select(1), onChoose: (i) => choose(ref, i));
           case 1:
             final unlocked = ref.watch(unlockedScenesProvider);
             return SafeArea(child: SummerMapPage(sceneSeconds: ref.watch(focusRecordsProvider.select((s) => s.sceneSeconds)), completedScenes: ref.watch(completedScenesProvider), filter: ref.watch(sceneFilterProvider), onFilter: ref.read(sceneFilterProvider.notifier).select, unlocked: unlocked.contains, choose: (i) {
               if (ref.read(focusTimerProvider).running && ref.read(sceneProvider).selected != i) {
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('集中を終了してから場所を変更してください')));
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr(context, '集中を終了してから場所を変更してください'))));
                 return;
               }
               choose(ref, i);
@@ -85,11 +94,11 @@ class SummerHome extends ConsumerWidget {
             return SafeArea(child: SettingsPage(soundControls: const _SoundControls(), ownedCount: purchases.owned.length, complete: purchases.complete));
         }
       }),
-      bottomNavigationBar: immersive ? null : NavigationBar(backgroundColor: home ? const Color(0xcc141917) : null, selectedIndex: page, onDestinationSelected: ref.read(navigationProvider.notifier).select, destinations: const [
-        NavigationDestination(icon: Icon(Icons.home_outlined), label: 'ホーム'),
-        NavigationDestination(icon: Icon(Icons.map_outlined), label: '夏めぐり'),
-        NavigationDestination(icon: Icon(Icons.bar_chart), label: '記録'),
-        NavigationDestination(icon: Icon(Icons.settings_outlined), label: '設定'),
+      bottomNavigationBar: immersive ? null : NavigationBar(backgroundColor: home ? const Color(0xcc141917) : null, selectedIndex: page, onDestinationSelected: ref.read(navigationProvider.notifier).select, destinations: [
+        NavigationDestination(icon: const Icon(Icons.home_outlined), label: tr(context, 'ホーム')),
+        NavigationDestination(icon: const Icon(Icons.map_outlined), label: tr(context, '夏めぐり')),
+        NavigationDestination(icon: const Icon(Icons.bar_chart), label: tr(context, '記録')),
+        NavigationDestination(icon: const Icon(Icons.settings_outlined), label: tr(context, '設定')),
       ]),
     );
   }

@@ -43,6 +43,7 @@ lib/
 assets/
   images/
   audio/bgm/
+  audio/ambient/
   videos/
 ```
 

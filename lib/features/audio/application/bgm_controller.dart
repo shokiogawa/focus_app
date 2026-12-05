@@ -6,13 +6,10 @@ import '../../settings/application/sound_settings_controller.dart';
 import '../../summer_map/application/scene_controller.dart';
 import '../../summer_map/domain/scene.dart';
 import '../data/bgm_player.dart';
+import '../data/background_audio.dart';
 
 enum BgmStatus { loading, unavailable, ready, playing, paused, error }
-final bgmPlayerProvider = Provider<BgmPlayer>((ref) {
-  final player = BgmPlayer();
-  ref.onDispose(() => unawaited(player.dispose()));
-  return player;
-});
+final bgmPlayerProvider = Provider<BgmPlayer>((ref) => backgroundPlayer);
 final bgmProvider = NotifierProvider<BgmController, BgmStatus>(BgmController.new);
 
 class BgmController extends Notifier<BgmStatus> {
@@ -44,7 +41,7 @@ class BgmController extends Notifier<BgmStatus> {
       unawaited(errors.cancel());
     });
     ref.listen(sceneProvider.select((s) => (s.selected, s.playing)), (previous, next) => _schedule());
-    ref.listen(soundSettingsProvider.select((s) => s.bgm), (previous, next) => _schedule());
+    ref.listen(soundSettingsProvider.select((s) => (s.bgm, s.ambient)), (previous, next) => _schedule());
     Future<void>.microtask(() { if (!_disposed) _schedule(); });
     return BgmStatus.loading;
   }
@@ -52,7 +49,7 @@ class BgmController extends Notifier<BgmStatus> {
   void _schedule() {
     final revision = ++_revision;
     final scene = ref.read(sceneProvider);
-    final volume = ref.read(soundSettingsProvider).bgm;
+    final volume = ref.read(soundSettingsProvider);
     final asset = scenes[scene.selected].bgmAsset;
     final player = ref.read(bgmPlayerProvider);
     _queue = _queue.then((_) async {
@@ -65,16 +62,20 @@ class BgmController extends Notifier<BgmStatus> {
           await player.stop();
           final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
           if (_disposed || revision != _revision) return;
-          if (!manifest.listAssets().contains(asset)) {
+          final assets = manifest.listAssets();
+          final stem = asset.replaceFirst('assets/audio/bgm/', '').replaceFirst('.mp3', '');
+          final bgm = assets.contains(asset) ? asset : assets.contains('assets/audio/bgm/$stem.wav') ? 'assets/audio/bgm/$stem.wav' : null;
+          final ambient = assets.contains('assets/audio/ambient/$stem.m4a') ? 'assets/audio/ambient/$stem.m4a' : assets.contains('assets/audio/ambient/$stem.wav') ? 'assets/audio/ambient/$stem.wav' : null;
+          if (bgm == null && ambient == null) {
             state = BgmStatus.unavailable;
             return;
           }
-          await player.load(asset, scenes[scene.selected].title);
+          await player.load(bgm, scenes[scene.selected].title, ambient: ambient);
           if (_disposed) return;
           _loadedAsset = asset;
           if (revision != _revision) return;
         }
-        await player.volume(volume);
+        await player.volume(volume.bgm, volume.ambient);
         if (_disposed || revision != _revision) return;
         if (scene.playing) {
           state = BgmStatus.playing;
