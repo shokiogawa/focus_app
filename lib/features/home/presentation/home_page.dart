@@ -2,13 +2,13 @@ import '../../../core/localization/strings.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../summer_map/domain/scene.dart';
 import '../../audio/application/bgm_controller.dart';
-import '../../summer_map/presentation/scene_artwork.dart';
+import 'scene_motion_background.dart';
 
 class HomePage extends StatelessWidget {
-  const HomePage({super.key, required this.bgmStatus, required this.scene, required this.immersive, required this.playing, required this.onImmersive, required this.onPlay, required this.minutes, required this.remaining, required this.running, required this.onMinutes, required this.onTimer, required this.soundControls, required this.unlocked, required this.completed, required this.onMap, required this.onChoose, required this.paused, required this.pomodoro, required this.resting, required this.breakMinutes, required this.onPause, required this.onPomodoro, required this.onBreak});
+  const HomePage({super.key, required this.motion, required this.bgmStatus, required this.scene, required this.immersive, required this.playing, required this.onImmersive, required this.onPlay, required this.minutes, required this.remaining, required this.running, required this.onMinutes, required this.onTimer, required this.soundControls, required this.unlocked, required this.completed, required this.onMap, required this.onChoose, required this.paused, required this.pomodoro, required this.resting, required this.breakMinutes, required this.onPause, required this.onPomodoro, required this.onBreak});
   final BgmStatus bgmStatus;
   final int scene, minutes, remaining;
-  final bool immersive, playing, running, paused, pomodoro, resting;
+  final bool immersive, playing, running, paused, pomodoro, resting, motion;
   final int breakMinutes;
   final VoidCallback onPause;
   final ValueChanged<bool> onPomodoro;
@@ -70,7 +70,7 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final artwork = SceneArtwork(scene: scenes[scene], fit: BoxFit.contain);
+    final artwork = SceneMotionBackground(scene: scenes[scene], enabled: motion);
     if (immersive) {
       return ColoredBox(color: const Color(0xff141917), child: Stack(fit: StackFit.expand, children: [
         artwork,

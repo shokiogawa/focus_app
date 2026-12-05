@@ -10,6 +10,7 @@ dependencies:
   flutter_riverpod: ^3.0.0
   material_ui: ^1.0.0
   just_audio: ^0.10.6
+  video_player: ^2.10.0
   audio_service: ^0.18.19
   shared_preferences: ^2.3.0
 dev_dependencies:
@@ -22,3 +23,4 @@ flutter:
     - assets/images/
     - assets/audio/bgm/
     - assets/audio/ambient/
+    - assets/videos/

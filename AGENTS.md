@@ -13,7 +13,10 @@ lib/
     providers/preferences_provider.dart
     theme/app_theme.dart
   features/
-    home/presentation/home_page.dart
+    home/
+      presentation/home_page.dart
+      presentation/scene_motion_background.dart
+      application/scene_motion_cycle.dart
     summer_map/
       domain/scene.dart
       application/scene_controller.dart
@@ -40,6 +43,8 @@ lib/
 assets/
   images/
   audio/bgm/
+  audio/ambient/
+  videos/
 ```
 
 ## レイヤーの責務
@@ -89,4 +94,4 @@ assets/
 - Google Drive の focus_app_assets/{images,bgm,ambient,videos} から scripts/sync_drive_assets.py で素材を取得し、対応する assets/ 以下へ変換する。
 - 認証情報は GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON に保管する。Drive は閲覧権限のみ。未登録の素材を削除しない。
 - Sync Drive assets は毎日03:23 JSTまたは手動実行。dev にのみ変更をコミットする。GITHUB_TOKEN による push は通常の push CI を起動しないため、main 反映前に PR を作成または更新し、対象コミットの全 CI を確認する。
-- 環境音と動画のファイル同期は再生機能とは別。素材名は画像・BGM・動画で Scene のベース名を共通にする。
+- ホームでは動画素材がある場合、50秒の静止画表示後に動画を1回再生する。動き設定OFF・素材なし・再生失敗時は静止画を維持する。素材名は画像・BGM・動画で Scene のベース名を共通にする。
