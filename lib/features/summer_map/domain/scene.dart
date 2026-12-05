@@ -15,7 +15,7 @@ const scenes = [
   Scene('あの日の川辺','川辺','川のせせらぎ',Icons.water,imageAsset:'assets/images/river.webp',hours:3),
   Scene('何気ない午後','縁側','風鈴・セミ',Icons.home,imageAsset:'assets/images/veranda.webp',hours:5),
   Scene('二人の秘密基地','森の中','木の葉・鳥の声',Icons.forest,imageAsset:'assets/images/secret_base.webp',hours:8),
-  Scene('夏休みの夜、自習','夜の勉強部屋','夜の虫・扇風機',Icons.nightlight,imageAsset:'assets/images/night_study.webp'),
+  Scene('夏休みの夜、自習','夜の勉強部屋','ページをめくる音・扇風機',Icons.nightlight,imageAsset:'assets/images/night_study.webp'),
   Scene('二人の勉強会','幼馴染と夜の勉強','鉛筆・夜の虫',Icons.menu_book,imageAsset:'assets/images/study_together.webp',paid:true),
   Scene('夏祭りの夜','神社の夏祭り','祭囃子',Icons.celebration,imageAsset:'assets/images/summer_festival.webp',paid:true),
   Scene('二人で見た花火','河川敷','花火・夜の風',Icons.auto_awesome,imageAsset:'assets/images/fireworks.webp',paid:true),
