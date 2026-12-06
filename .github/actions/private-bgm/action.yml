@@ -1,0 +1,12 @@
+name: Fetch private app BGM
+description: Verify Drive recordings and install them into the app bundle inputs
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - shell: bash
+      run: |
+        python -m pip install 'google-api-python-client>=2,<3' 'google-auth>=2,<3' 'Pillow>=11,<13'
+        python scripts/fetch_private_bgm.py
