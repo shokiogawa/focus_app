@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
+import 'features/ads/application/ads_controller.dart';
+import 'features/ads/presentation/records_banner.dart';
 import 'core/localization/strings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,8 +34,28 @@ class SceneFilterController extends Notifier<int> {
 }
 final sceneFilterProvider = NotifierProvider<SceneFilterController, int>(SceneFilterController.new);
 
-class SummerHome extends ConsumerWidget {
+class SummerHome extends ConsumerStatefulWidget {
   const SummerHome({super.key});
+
+  @override
+  ConsumerState<SummerHome> createState() => _SummerHomeState();
+}
+
+class _SummerHomeState extends ConsumerState<SummerHome> {
+  bool _canPresentAds() => mounted &&
+      WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
+      ModalRoute.of(context)?.isCurrent == true &&
+      !ref.read(focusTimerProvider).running;
+
+  void _prepareAdsOnPage() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_canPresentAds()) return;
+      final page = ref.read(navigationProvider);
+      if (page != 2 && page != 3) return;
+      if (page == 2 && ref.read(purchaseProvider).complete) return;
+      unawaited(ref.read(adsProvider.notifier).prepare(_canPresentAds));
+    });
+  }
   void choose(WidgetRef ref, int i) {
     if (!ref.read(unlockedScenesProvider).contains(i)) return;
     if (ref.read(focusTimerProvider).running && ref.read(sceneProvider).selected != i) return;
@@ -45,14 +69,28 @@ class SummerHome extends ConsumerWidget {
     if (context.mounted) choose(ref, i);
   }
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     // Keep the player active while switching between tabs.
     ref.watch(bgmProvider.select((_) => true));
     final page = ref.watch(navigationProvider);
     final immersive = ref.watch(sceneProvider.select((s) => s.immersive));
     final home = page == 0;
-    ref.listen(focusTimerProvider.select((s) => s.completion), (previous, next) {
-      if (previous == null || next == previous) return;
+    if (page == 2 || page == 3) _prepareAdsOnPage();
+    ref.listen(focusTimerProvider, (previous, next) {
+      if (previous == null) return;
+      if (previous.running == next.running && previous.completion == next.completion) return;
+      unawaited(ref.read(adsProvider.notifier).onTimerChanged(
+        wasRunning: previous.running,
+        running: next.running,
+        wasResting: previous.resting,
+        resting: next.resting,
+        naturallyCompleted: previous.completion != next.completion,
+        canPresent: () => _canPresentAds() &&
+            !ref.read(purchaseProvider).complete &&
+            ref.read(navigationProvider) != 3,
+      ));
+      if (!next.running && (page == 2 || page == 3)) _prepareAdsOnPage();
+      if (next.completion == previous.completion) return;
       SystemSound.play(SystemSoundType.alert);
       HapticFeedback.mediumImpact();
       final resting = ref.read(focusTimerProvider).resting;
@@ -88,27 +126,7 @@ class SummerHome extends ConsumerWidget {
             }, purchase: (i) => purchase(context, ref, i), complete: ref.watch(purchaseProvider.select((s) => s.complete))));
           case 2:
             final records = ref.watch(focusRecordsProvider);
-            return SafeArea(child: FocusRecordsPage(period: records.period, onPeriod: ref.read(focusRecordsProvider.notifier).selectPeriod, totalLabel: records.totalLabel, periodLabel: records.periodLabel, count: records.count, history: records.history, breakdown: records.breakdown, dates: records.dates, titleQuery: records.titleQuery, tagQuery: records.tagQuery, onFilter: ref.read(focusRecordsProvider.notifier).filterAnalysis, complete: ref.watch(purchaseProvider.select((s) => s.complete))));
-          default:
-            final purchases = ref.watch(purchaseProvider);
-            return SafeArea(child: SettingsPage(soundControls: const _SoundControls(), ownedCount: purchases.owned.length, complete: purchases.complete));
-        }
-      }),
-      bottomNavigationBar: immersive ? null : NavigationBar(backgroundColor: home ? const Color(0xe6141917) : null, selectedIndex: page, onDestinationSelected: ref.read(navigationProvider.notifier).select, destinations: [
-        NavigationDestination(icon: const Icon(Icons.home_outlined), label: tr(context, 'ホーム')),
-        NavigationDestination(icon: const Icon(Icons.map_outlined), label: tr(context, '夏めぐり')),
-        NavigationDestination(icon: const Icon(Icons.bar_chart), label: tr(context, '記録')),
-        NavigationDestination(icon: const Icon(Icons.settings_outlined), label: tr(context, '設定')),
-      ]),
-    );
-  }
-}
-class _SoundControls extends ConsumerWidget {
-  const _SoundControls();
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final sound = ref.watch(soundSettingsProvider);
-    final controller = ref.read(soundSettingsProvider.notifier);
-    return SoundControls(bgm: sound.bgm, ambient: sound.ambient, motion: sound.motion, onBgm: controller.setBgm, onAmbient: controller.setAmbient, onMotion: controller.setMotion);
-  }
-}
+            final showAds = !ref.watch(focusTimerProvider.select((s) => s.running)) &&
+                !ref.watch(purchaseProvider.select((s) => s.complete));
+            final bannerId = showAds ? ref.watch(adsProvider).bannerId : null;
+            return SafeArea(child: FocusRecordsPage(period: records.period, onPeriod: ref.read(focusRecordsProvider.notifier).selectPeriod, totalLabel: records.totalLabel, periodLabel: records.periodLabel, count: records.count, history: records.history, breakdown: records.breakdown, dates: records.dates, titleQuery: records.titleQuery, tagQuery: records.tagQuery, onFilter: ref.read(focusRecordsProvider.notifier).filterAnalysis, banner: bannerId == null ? null : RecordsBanner(unit: bannerId)));
