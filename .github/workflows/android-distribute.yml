@@ -27,6 +27,11 @@ jobs:
           flutter-version-file: .fvmrc
           channel: stable
           cache: true
+      - name: Fetch approved BGM for Firebase
+        if: github.ref == 'refs/heads/main'
+        uses: ./.github/actions/private-bgm
+        env:
+          GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON }}
       - name: Prepare platform
         run: |
           if [ ! -f android/app/build.gradle.kts ] && [ ! -f android/app/build.gradle ]; then
@@ -50,10 +55,6 @@ jobs:
         run: |
           if [ -d test ] && find test -name '*_test.dart' -print -quit | grep -q .; then flutter test; fi
       - run: flutter build apk --release --build-number "${{ github.run_number }}"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: android-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
       - name: Distribute Android
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && env.FIREBASE_APP_ID != '' && env.FIREBASE_CREDENTIALS != '' && env.TESTERS != ''
         shell: bash
@@ -63,4 +64,8 @@ jobs:
           trap 'rm -f "$cred"' EXIT
           printf '%s' "$FIREBASE_CREDENTIALS" > "$cred"
           export GOOGLE_APPLICATION_CREDENTIALS="$cred"
-          npx --yes firebase-tools appdistribution:distribute build/app/outputs/flutter-apk/app-release.apk --app "$FIREBASE_APP_ID" --testers "$TESTERS" --release-notes "GitHub build $GITHUB_RUN_NUMBER"
+          if ! npx --yes firebase-tools appdistribution:distribute build/app/outputs/flutter-apk/app-release.apk --app "$FIREBASE_APP_ID" --testers "$TESTERS" --release-notes "GitHub build $GITHUB_RUN_NUMBER" >/dev/null 2>&1; then
+            echo "Firebase android distribution failed" >&2
+            exit 1
+          fi
+          echo "Firebase android distribution succeeded"

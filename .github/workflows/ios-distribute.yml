@@ -25,6 +25,11 @@ jobs:
           flutter-version-file: .fvmrc
           channel: stable
           cache: true
+      - name: Fetch approved BGM for Firebase
+        if: github.ref == 'refs/heads/main'
+        uses: ./.github/actions/private-bgm
+        env:
+          GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON }}
       - name: Prepare platform
         run: |
           if [ ! -f ios/Runner.xcodeproj/project.pbxproj ]; then
@@ -67,11 +72,6 @@ jobs:
           flutter build ios --release --config-only --no-codesign --build-number "$GITHUB_RUN_NUMBER"
           xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release -destination 'generic/platform=iOS' -archivePath "$tmp/Runner.xcarchive" PRODUCT_BUNDLE_IDENTIFIER="$IOS_BUNDLE_ID" DEVELOPMENT_TEAM="$team" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" PROVISIONING_PROFILE_SPECIFIER="$uuid" archive
           xcodebuild -exportArchive -archivePath "$tmp/Runner.xcarchive" -exportPath build/ios/ipa -exportOptionsPlist "$tmp/export.plist"
-      - uses: actions/upload-artifact@v4
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && env.CERTIFICATE != '' && env.PROFILE != '' && env.EXPORT_OPTIONS != ''
-        with:
-          name: ios-ipa
-          path: build/ios/ipa/*.ipa
       - name: Distribute iOS
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && env.CERTIFICATE != '' && env.PROFILE != '' && env.EXPORT_OPTIONS != '' && env.FIREBASE_APP_ID != '' && env.FIREBASE_CREDENTIALS != '' && env.TESTERS != ''
         shell: bash
@@ -83,4 +83,8 @@ jobs:
           export GOOGLE_APPLICATION_CREDENTIALS="$cred"
           ipa="$(find build/ios/ipa -name '*.ipa' -print -quit)"
           test -n "$ipa"
-          npx --yes firebase-tools appdistribution:distribute "$ipa" --app "$FIREBASE_APP_ID" --testers "$TESTERS" --release-notes "GitHub build $GITHUB_RUN_NUMBER"
+          if ! npx --yes firebase-tools appdistribution:distribute "$ipa" --app "$FIREBASE_APP_ID" --testers "$TESTERS" --release-notes "GitHub build $GITHUB_RUN_NUMBER" >/dev/null 2>&1; then
+            echo "Firebase ios distribution failed" >&2
+            exit 1
+          fi
+          echo "Firebase ios distribution succeeded"
