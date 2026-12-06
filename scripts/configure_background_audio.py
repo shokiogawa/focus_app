@@ -5,8 +5,6 @@ import pathlib
 import plistlib
 import xml.etree.ElementTree as ET
 
-from configure_admob import configure as configure_admob
-
 ANDROID = 'http://schemas.android.com/apk/res/android'
 TOOLS = 'http://schemas.android.com/tools'
 ET.register_namespace('android', ANDROID)
@@ -58,11 +56,8 @@ def configure_ios():
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('platform', choices=['android', 'ios'])
-    parser.add_argument("--production-ad-defines", type=pathlib.Path)
     args = parser.parse_args()
     if args.platform == 'android':
         configure_android()
     else:
         configure_ios()
-
-    configure_admob(args.platform, args.production_ad_defines)

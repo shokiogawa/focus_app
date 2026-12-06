@@ -13,7 +13,6 @@ lib/
     providers/preferences_provider.dart
     theme/app_theme.dart
   features/
-    ads/                            # UMP、広告SDK、表示頻度
     home/
       presentation/home_page.dart
       presentation/scene_motion_background.dart
@@ -40,6 +39,7 @@ lib/
       application/bgm_controller.dart
       data/bgm_player.dart
       data/background_audio.dart
+  shared/widgets/ad_placeholder.dart
 assets/
   images/
   audio/bgm/
@@ -89,9 +89,6 @@ assets/
 - Firebase 配信・署名付き IPA 作成は独立した手動ワークフローのまま維持する。現状の Firebase 配信条件は main のみ。
 - 秘密鍵・署名情報・認証情報は GitHub Secrets に置く。ソースに含めない。
 - 構成を変更した場合はこのファイルも更新する。既存機能の挙動を変える場合は明示する。
-
-## 広告
-- Android/iOS の生成後は設定スクリプトを実行する。開発・CI・Firebase 配信は標準のテスト設定を使う。本番ビルドの手順は docs/admob.md を参照する。
 
 ## 素材同期
 - Google Drive の focus_app_assets/{images,bgm,ambient,videos} から scripts/sync_drive_assets.py で素材を取得し、対応する assets/ 以下へ変換する。
