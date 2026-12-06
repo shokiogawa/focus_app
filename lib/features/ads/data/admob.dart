@@ -99,7 +99,7 @@ class AdMob {
     final closed = Completer<void>();
     ad.fullScreenContentCallback = FullScreenContentCallback(
       onAdDismissedFullScreenContent: (_) => closed.complete(),
-      onAdFailedToShowFullScreenContent: (_, _) => closed.complete(),
+      onAdFailedToShowFullScreenContent: (_, error) => closed.complete(),
     );
     try {
       await ad.show();
