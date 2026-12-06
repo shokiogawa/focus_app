@@ -1,0 +1,23 @@
+name: Verify shared Drive sync
+on:
+  push:
+    branches: [codex/verify-drive-asset-sync]
+    paths: [.github/workflows/verify-shared-drive-sync.yml]
+permissions:
+  contents: write
+jobs:
+  first-sync:
+    uses: shokiogawa/mobile-app-platform/.github/workflows/sync-drive-assets.yml@19f0f082f4ba089bcf0393d2eb311896d478d1cd
+    with:
+      target-branch: codex/verify-drive-asset-sync
+      sync-script: scripts/verify_shared_drive_sync.py
+    secrets:
+      GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON: fixture-only
+  repeat-sync:
+    needs: first-sync
+    uses: shokiogawa/mobile-app-platform/.github/workflows/sync-drive-assets.yml@19f0f082f4ba089bcf0393d2eb311896d478d1cd
+    with:
+      target-branch: codex/verify-drive-asset-sync
+      sync-script: scripts/verify_shared_drive_sync.py
+    secrets:
+      GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON: fixture-only
