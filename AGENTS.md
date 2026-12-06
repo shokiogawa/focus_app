@@ -95,3 +95,5 @@ assets/
 - 認証情報は GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON に保管する。Drive は閲覧権限のみ。未登録の素材を削除しない。
 - Sync Drive assets は毎日03:23 JSTまたは手動実行。dev にのみ変更をコミットする。GITHUB_TOKEN による push は通常の push CI を起動しないため、main 反映前に PR を作成または更新し、対象コミットの全 CI を確認する。
 - ホームでは動画素材がある場合、50秒の静止画表示後に動画を1回再生する。動き設定OFF・素材なし・再生失敗時は静止画を維持する。素材名は画像・BGM・動画で Scene のベース名を共通にする。
+
+- 素材同期の実行基盤は mobile-app-platform の reusable workflow をコミット SHA 固定で呼び出す。素材変換ルールはアプリ側に残す。
