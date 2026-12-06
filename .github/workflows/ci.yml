@@ -29,6 +29,7 @@ jobs:
           flutter create --platforms=android --project-name focus_app --org com.shokiogawa --no-pub .
           rm -f test/widget_test.dart
         fi
+        flutter config --jdk-dir "${JAVA_HOME_21_X64:?JDK 21 is required}"
         python3 scripts/configure_background_audio.py android
         python3 scripts/generate_preview_audio.py
   ios:
