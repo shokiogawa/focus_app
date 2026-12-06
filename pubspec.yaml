@@ -19,6 +19,9 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
 flutter:
+  # AdMob's iOS plugin and its WebView dependency must both use CocoaPods.
+  config:
+    enable-swift-package-manager: false
   uses-material-design: true
   assets:
     - assets/images/
