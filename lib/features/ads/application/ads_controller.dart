@@ -70,8 +70,9 @@ class AdsController extends Notifier<AdsState> {
 
   Future<bool> openPrivacyOptions(bool Function() canPresent) async {
     final units = AdMobUnits.current;
-    if (units == null || _consentBusy || _showing || !canPresent())
+    if (units == null || _consentBusy || _showing || !canPresent()) {
       return false;
+    }
     _consentBusy = true;
     _consentVersion++;
     _discardInterstitial();
