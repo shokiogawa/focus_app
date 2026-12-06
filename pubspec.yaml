@@ -11,7 +11,7 @@ dependencies:
   material_ui: ^1.0.0
   just_audio: ^0.10.6
   video_player: ^2.10.0
-  google_mobile_ads: ^6.0.0
+  google_mobile_ads: ^9.2.0
   audio_service: ^0.18.19
   shared_preferences: ^2.3.0
 dev_dependencies:
@@ -19,9 +19,6 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
 flutter:
-  # AdMob's iOS plugin and its WebView dependency must both use CocoaPods.
-  config:
-    enable-swift-package-manager: false
   uses-material-design: true
   assets:
     - assets/images/

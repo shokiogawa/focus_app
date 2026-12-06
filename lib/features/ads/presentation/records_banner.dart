@@ -44,10 +44,7 @@ class _BannerSlotState extends State<_BannerSlot> {
 
   Future<void> _load() async {
     try {
-      final size =
-          await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
-            widget.width,
-          );
+      final size = await AdSize.getLargeAnchoredAdaptiveBannerAdSize(widget.width);
       if (size == null || !mounted) return;
       final ad = BannerAd(
         adUnitId: widget.unit,
