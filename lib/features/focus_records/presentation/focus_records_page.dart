@@ -1,13 +1,12 @@
 import '../../../core/localization/strings.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../shared/widgets/ad_placeholder.dart';
 class FocusRecordsPage extends StatelessWidget {
-  const FocusRecordsPage({super.key,required this.period,required this.onPeriod,required this.totalLabel,required this.periodLabel,required this.count,required this.history,required this.complete});
+  const FocusRecordsPage({super.key,required this.period,required this.onPeriod,required this.totalLabel,required this.periodLabel,required this.count,required this.history,this.banner});
   final int period, count;
   final ValueChanged<int> onPeriod;
   final String totalLabel, periodLabel;
   final List<({String duration,String date})> history;
-  final bool complete;
+  final Widget? banner;
   @override
   Widget build(BuildContext context){
     return ListView(padding:const EdgeInsets.all(20),children:[
@@ -17,7 +16,7 @@ class FocusRecordsPage extends StatelessWidget {
       const SizedBox(height:20),Text(bilingual(context, periodLabel, periodLabel.replaceAll('時間', ' h ').replaceAll('分', ' min')),style:Theme.of(context).textTheme.headlineSmall),
       const SizedBox(height:12),
       for(final r in history) ListTile(leading:const Icon(Icons.history),title:Text(bilingual(context, r.duration, r.duration.replaceAll('時間', ' h ').replaceAll('分', ' min'))),subtitle:Text(r.date)),
-      AdPlaceholder(hidden:complete),
+      if (banner case final ad?) ad,
     ]);
   }
 
