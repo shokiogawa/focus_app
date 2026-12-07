@@ -41,6 +41,7 @@ lib/
       data/background_audio.dart
   shared/widgets/ad_placeholder.dart
 assets/
+  branding/                         # natumori launcher icon
   images/
   audio/bgm/
   audio/ambient/
@@ -97,3 +98,7 @@ assets/
 - ホームでは動画素材がある場合、50秒の静止画表示後に動画を1回再生する。動き設定OFF・素材なし・再生失敗時は静止画を維持する。素材名は画像・BGM・動画で Scene のベース名を共通にする。
 
 - 和風BGMの4曲は非公開の `focus_app_assets/private_bgm` に保存する。定期同期の対象に含めず、main の Firebase 配信ビルドでのみ音源のハッシュを検証して同梱する。音源入りの APK・IPA を公開 GitHub の成果物にアップロードしない。
+
+## アプリ名・アイコン
+- 表示名は `natumori`。既存の Android applicationId、iOS Bundle ID、Dart package 名は維持する。
+- `assets/branding/natumori_icon.png` を正本とし、プラットフォーム生成後に `flutter pub get` と `python3 scripts/generate_launcher_icons.py android|ios`（対象OSを指定） を実行する。

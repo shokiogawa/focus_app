@@ -67,7 +67,7 @@ class SummerHome extends ConsumerWidget {
     });
     return Scaffold(
       extendBody: false,
-      appBar: home || immersive ? null : AppBar(title: Text(tr(context, 'あの夏のつづき')), actions: [IconButton(onPressed: () => ref.read(navigationProvider.notifier).select(3), icon: const Icon(Icons.settings_outlined))]),
+      appBar: home || immersive ? null : AppBar(title: Text('natumori'), actions: [IconButton(onPressed: () => ref.read(navigationProvider.notifier).select(3), icon: const Icon(Icons.settings_outlined))]),
       body: Consumer(builder: (context, ref, _) {
         switch (page) {
           case 0:
