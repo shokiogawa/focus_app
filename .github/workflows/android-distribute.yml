@@ -50,7 +50,7 @@ jobs:
           python3 scripts/configure_background_audio.py android
           python3 scripts/generate_preview_audio.py
           flutter pub get
-          dart run flutter_launcher_icons
+          python3 scripts/generate_launcher_icons.py android
       - run: flutter analyze
       - name: Tests if present
         run: |
