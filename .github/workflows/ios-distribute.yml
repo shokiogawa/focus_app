@@ -45,7 +45,7 @@ jobs:
           PY
           python3 scripts/configure_background_audio.py ios
           flutter pub get
-          dart run flutter_launcher_icons
+          python3 scripts/generate_launcher_icons.py ios
       - name: Verify unsigned iOS build
         run: flutter build ios --release --no-codesign --build-number "${{ github.run_number }}"
       - name: Sign and export IPA
