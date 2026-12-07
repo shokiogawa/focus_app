@@ -101,4 +101,4 @@ assets/
 
 ## アプリ名・アイコン
 - 表示名は `natumori`。既存の Android applicationId、iOS Bundle ID、Dart package 名は維持する。
-- `assets/branding/natumori_icon.png` を正本とし、プラットフォーム生成後に `flutter pub get` と `dart run flutter_launcher_icons` を実行する。
+- `assets/branding/natumori_icon.png` を正本とし、プラットフォーム生成後に `flutter pub get` と `python3 scripts/generate_launcher_icons.py android|ios`（対象OSを指定） を実行する。
