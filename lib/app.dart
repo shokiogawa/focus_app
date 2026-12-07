@@ -10,7 +10,7 @@ class SummerApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
-    onGenerateTitle: (context) => tr(context, 'あの夏のつづき'),
+    title: 'natumori',
     supportedLocales: const [Locale('ja'), Locale('en')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     theme: AppTheme.dark,

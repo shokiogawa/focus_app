@@ -23,6 +23,7 @@ def configure_android():
             root.insert(0, ET.Element('uses-permission', {attr('name'): name}))
     app = root.find('application')
     assert app is not None
+    app.set(attr('label'), 'natumori')
     activity = next((a for a in app.findall('activity') if any(x.get(attr('name')) == 'android.intent.action.MAIN' for x in a.findall('intent-filter/action'))), None)
     assert activity is not None, 'Launcher activity not found'
     activity.set(attr('name'), 'com.ryanheise.audioservice.AudioServiceActivity')
@@ -47,6 +48,8 @@ def configure_ios():
     path = pathlib.Path('ios/Runner/Info.plist')
     with path.open('rb') as f:
         data = plistlib.load(f)
+    data['CFBundleDisplayName'] = 'natumori'
+    data['CFBundleName'] = 'natumori'
     modes = data.setdefault('UIBackgroundModes', [])
     if 'audio' not in modes:
         modes.append('audio')
