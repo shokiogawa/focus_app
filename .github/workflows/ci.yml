@@ -32,7 +32,7 @@ jobs:
         flutter config --jdk-dir "${JAVA_HOME_21_X64:?JDK 21 is required}"
         python3 scripts/configure_background_audio.py android
         flutter pub get
-        dart run flutter_launcher_icons
+        python3 scripts/generate_launcher_icons.py android
         python3 scripts/generate_preview_audio.py
   ios:
     needs: check
@@ -48,7 +48,7 @@ jobs:
         fi
         python3 scripts/configure_background_audio.py ios
         flutter pub get
-        dart run flutter_launcher_icons
+        python3 scripts/generate_launcher_icons.py ios
         python3 scripts/generate_preview_audio.py
   private-bgm:
     name: Verify private BGM
