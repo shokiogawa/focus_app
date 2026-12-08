@@ -17,8 +17,9 @@ TRACKS = {
     "study_together.mp3": "1e0dc7ca8e307bff7b225ef319a3545e07b2d67984c34b797db50f517e8a1e48",
     "fireworks.mp3": "73336430825ab6cb5460038d3f8a0c79f242ad36b69eca82ad1c08f3b6b97d37",
     "rice_fields.mp3": "67b3ab816a09474f0ce6cf20cd842a070db620341c902760791d13b924e1ea44",
-    "river.mp3": "1b985d29d87bb0a3a0016a58f5c022e3aec073cd417786118d0386e4715aed96",
-    "summer_festival.mp3": "2dfbb868f1ea1a88d949402b34adc48eaa830b300c26ccc123062b053dabb22e",
+    "river_wafu.mp3": "40ae235c3b3ead32be2316bc1b140a19e9af133ac6134a0054c54be5b6c9db14",
+    "summer_festival_wafu.mp3": "302302926bb6fb2379803960885caef7ebde430d14565f0c2d7fcb1a89e95fe1",
+    "night_study_wafu.mp3": "5dc237a9fd249bad6d63b7ec7708978d27135ef9fe5b441f54dcd05810ac82de",
 }
 TRACK_BYTES = 1_458_322
 
@@ -46,7 +47,9 @@ def fetch_tracks(drive, destination):
         data = buffer.getvalue()
         if hashlib.sha256(data).hexdigest() != expected_hash:
             raise ValueError(f"Approved audio checksum mismatch for {name}")
-        tracks[name] = data
+        # Keep alternate Drive recordings under distinct names.
+        bundle_name = name.replace("_wafu.mp3", ".mp3")
+        tracks[bundle_name] = data
 
     destination.mkdir(parents=True, exist_ok=True)
     for name, data in tracks.items():
