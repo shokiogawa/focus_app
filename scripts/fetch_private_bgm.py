@@ -16,6 +16,9 @@ TRACKS = {
     "secret_base.mp3": "4b48de109416b67059fd7915d8a49f161708f2587df5420a36becab04f7cf006",
     "study_together.mp3": "1e0dc7ca8e307bff7b225ef319a3545e07b2d67984c34b797db50f517e8a1e48",
     "fireworks.mp3": "73336430825ab6cb5460038d3f8a0c79f242ad36b69eca82ad1c08f3b6b97d37",
+    "rice_fields.mp3": "67b3ab816a09474f0ce6cf20cd842a070db620341c902760791d13b924e1ea44",
+    "river.mp3": "1b985d29d87bb0a3a0016a58f5c022e3aec073cd417786118d0386e4715aed96",
+    "summer_festival.mp3": "2dfbb868f1ea1a88d949402b34adc48eaa830b300c26ccc123062b053dabb22e",
 }
 TRACK_BYTES = 1_458_322
 
@@ -48,7 +51,7 @@ def fetch_tracks(drive, destination):
     destination.mkdir(parents=True, exist_ok=True)
     for name, data in tracks.items():
         (destination / name).write_bytes(data)
-    print("Verified four private BGM tracks")
+    print(f"Verified {len(tracks)} private BGM tracks")
 
 
 def main():
