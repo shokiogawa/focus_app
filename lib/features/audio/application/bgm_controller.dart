@@ -67,6 +67,7 @@ class BgmController extends Notifier<BgmStatus> {
           if (_disposed || revision != _revision) return;
           final assets = manifest.listAssets();
           final bgm = _firstAvailable(assets, [
+            if (selectedScene.preferredBgmAsset case final preferred?) preferred,
             asset,
             asset.replaceFirst('.mp3', '.wav'),
             _fallbackBgm,
