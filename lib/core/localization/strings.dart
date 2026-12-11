@@ -96,7 +96,7 @@ const _english = <String, String>{
   "ひぐらし・木の葉・風鈴": "Evening cicadas, rustling leaves, and wind chimes",
   "焚き火": "Campfire",
   "風の音・風鈴": "Wind and wind chimes",
-  "夜の虫・そよ風": "Night crickets and a light breeze",
+  "夜の虫・風鈴": "Night crickets and wind chimes",
   "祭りのざわめき・風鈴": "Festival crowd and wind chimes",
   "川の流れ・花火": "Flowing river and fireworks",
   "現在地": "Current location",

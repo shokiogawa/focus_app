@@ -35,7 +35,7 @@ fvm flutter run
 
 ## 音源
 
-各シーンの環境音は、そのシーン名の `assets/audio/ambient/*.m4a` に収録しています。環境音の中心は、駅と夜の自習では風、田んぼと縁側ではひぐらし、川辺と花火では川の流れ、秘密基地では焚き火です。二人の勉強会では夜の虫、夏祭りでは人のざわめきが聞こえます。風鈴は縁側、夜の自習、夏祭りで控えめに鳴ります。花火では川の音に打ち上げ音が重なります。シーン専用のBGMがある場合は優先し、未収録のシーンでは共通BGMを再生します。
+各シーンの環境音は、そのシーン名の `assets/audio/ambient/*.m4a` に収録しています。環境音の中心は、駅と夜の自習では風、田んぼと縁側ではひぐらし、川辺と花火では川の流れ、秘密基地では焚き火です。二人の勉強会では夜の虫、夏祭りでは人のざわめきが聞こえます。風鈴は縁側、夜の自習、二人の勉強会、夏祭りで控えめに鳴ります。花火では川の音に打ち上げ音が重なります。シーン専用のBGMがある場合は優先し、未収録のシーンでは共通BGMを再生します。
 
 - 共通BGM [Dream Culture — Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300046)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）
 - 縁側BGM [Somewhere Sunny (ver 2) — Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100567)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）
