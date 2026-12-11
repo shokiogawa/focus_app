@@ -35,7 +35,7 @@ fvm flutter run
 
 ## 音源
 
-各シーンの環境音は、そのシーン名の `assets/audio/ambient/*.m4a` に収録しています。シーン専用のBGMがある場合は優先し、未収録のシーンでは共通BGMを再生します。
+各シーンの環境音は、そのシーン名の `assets/audio/ambient/*.m4a` に収録しています。9シーンすべてでひぐらしが流れ、風鈴は縁側、夏祭り、二つの勉強部屋で控えめに鳴ります。シーン専用のBGMがある場合は優先し、未収録のシーンでは共通BGMを再生します。
 
 - 共通BGM [Dream Culture — Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300046)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）
 - ひぐらし [Tanna japonensis v01 — Σ64](https://commons.wikimedia.org/wiki/File:Tanna_japonensis_v01.ogg)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)、抜粋・ミックス）
