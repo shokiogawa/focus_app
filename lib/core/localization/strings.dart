@@ -93,13 +93,12 @@ const _english = <String, String>{
   "次のエリア": "Next",
   "ひぐらし・夏の風": "Evening cicadas and summer breeze",
   "ひぐらし・そよ風": "Evening cicadas and a light breeze",
-  "ひぐらし・川のせせらぎ": "Evening cicadas and flowing river",
   "ひぐらし・木の葉・風鈴": "Evening cicadas, rustling leaves, and wind chimes",
   "焚き火": "Campfire",
   "風の音": "Wind",
   "ひぐらし・風・風鈴": "Evening cicadas, breeze, and wind chimes",
   "ひぐらし・風鈴": "Evening cicadas and wind chimes",
-  "ひぐらし・川の流れ・花火": "Evening cicadas, flowing river, and fireworks",
+  "川の流れ・花火": "Flowing river and fireworks",
   "現在地": "Current location",
   "マップ": "Map"
 };

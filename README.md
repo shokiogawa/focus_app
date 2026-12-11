@@ -35,7 +35,7 @@ fvm flutter run
 
 ## 音源
 
-各シーンの環境音は、そのシーン名の `assets/audio/ambient/*.m4a` に収録しています。秘密基地は焚き火、自習部屋は風、そのほかのシーンはひぐらしを環境音の中心にしています。風鈴は縁側、夏祭り、二人の勉強会で控えめに鳴ります。シーン専用のBGMがある場合は優先し、未収録のシーンでは共通BGMを再生します。
+各シーンの環境音は、そのシーン名の `assets/audio/ambient/*.m4a` に収録しています。秘密基地は焚き火、自習部屋は風、川辺と花火のシーンは川の流れ、そのほかのシーンはひぐらしが環境音の中心です。花火のシーンでは、川の音に打ち上げ音がときどき重なります。風鈴は縁側、夏祭り、二人の勉強会で控えめに鳴ります。シーン専用のBGMがある場合は優先し、未収録のシーンでは共通BGMを再生します。
 
 - 共通BGM [Dream Culture — Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300046)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）
 - 縁側BGM [Somewhere Sunny (ver 2) — Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100567)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）
