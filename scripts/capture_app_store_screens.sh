@@ -27,9 +27,11 @@ capture() {
   perl -e 'alarm shift; exec @ARGV' 12 xcrun simctl status_bar "$udid" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --batteryLevel 100 || true
   echo "Installing $bundle_id"
   perl -e 'alarm shift; exec @ARGV' 45 xcrun simctl install "$udid" "$app"
+  container="$(xcrun simctl get_app_container "$udid" "$bundle_id" data)"
   for item in '0:01_focus_timer' '1:02_summer_map' '2:03_focus_analysis'; do
     echo "Launching $item"
-    SIMCTL_CHILD_NATSUMORI_CAPTURE_PAGE="${item%%:*}" perl -e 'alarm shift; exec @ARGV' 45 xcrun simctl launch --terminate-running-process "$udid" "$bundle_id"
+    printf '%s' "${item%%:*}" >"$container/tmp/natsumori_preview_page"
+    perl -e 'alarm shift; exec @ARGV' 45 xcrun simctl launch --terminate-running-process "$udid" "$bundle_id"
     sleep 12
     perl -e 'alarm shift; exec @ARGV' 45 xcrun simctl io "$udid" screenshot "app-store-preview/$output/${item#*:}.png"
   done

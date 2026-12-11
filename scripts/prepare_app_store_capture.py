@@ -27,6 +27,9 @@ p.write_text("import 'dart:convert';\n" + p.read_text())
 update('lib/app.dart', '    title: ', "    locale: const Locale('ja'),\n    title: ")
 update('lib/app_shell.dart', 'class NavigationController extends Notifier<int> {\n  @override\n  int build() => 0;', """class NavigationController extends Notifier<int> {
   @override
-  int build() => int.tryParse(Platform.environment['NATSUMORI_CAPTURE_PAGE'] ?? '') ?? 0;""")
+  int build() {
+    final marker = File('${Directory.systemTemp.path}/natsumori_preview_page');
+    return marker.existsSync() ? int.tryParse(marker.readAsStringSync()) ?? 0 : 0;
+  }""")
 p = Path('lib/app_shell.dart')
 p.write_text("import 'dart:io';\n" + p.read_text())
