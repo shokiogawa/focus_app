@@ -102,3 +102,6 @@ assets/
 ## アプリ名・アイコン
 - 表示名は `natumori`。既存の Android applicationId、iOS Bundle ID、Dart package 名は維持する。
 - `assets/branding/natumori_icon.png` を正本とし、プラットフォーム生成後に `flutter pub get` と `python3 scripts/generate_launcher_icons.py android|ios`（対象OSを指定） を実行する。
+
+## 縦画面ホーム
+- 風景は縦長9:16を推奨し、画像・動画は BoxFit.cover で背景全体を埋める。タイマーと操作は下部に重ね、上部に場面名を表示する。既存の集中・休憩・BGM・場面選択の機能を維持する。
