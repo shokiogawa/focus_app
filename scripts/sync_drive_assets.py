@@ -9,13 +9,12 @@ from pathlib import Path
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaIoBaseDownload
-from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = "1bYk0i5BaaN8zS9nqOyf3P0K6Os2wTFCT"
 SCENES = set(re.findall(r"assets/images/([a-z_]+)\.webp", (ROOT / "lib/features/summer_map/domain/scene.dart").read_text()))
+# Scene artwork is maintained in Git. Drive sync only imports audio and video.
 RULES = {
-    "images": ("assets/images", ".webp", {".png", ".jpg", ".jpeg", ".webp"}),
     "bgm": ("assets/audio/bgm", ".mp3", {".wav", ".mp3", ".ogg", ".m4a", ".flac"}),
     "ambient": ("assets/audio/ambient", ".m4a", {".wav", ".mp3", ".ogg", ".m4a", ".flac"}),
     "videos": ("assets/videos", ".mp4", {".mp4", ".mov", ".webm"}),
@@ -35,18 +34,12 @@ def children(drive, folder):
             break
 
 def convert(source, target, kind):
-    if kind == "images":
-        with Image.open(source) as image:
-            image = ImageOps.exif_transpose(image).convert("RGB")
-            image.thumbnail((1920, 1920))
-            image.save(target, "WEBP", quality=85, method=6)
-    else:
-        options = {
-            "bgm": ["-vn", "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "44100"],
-            "ambient": ["-vn", "-c:a", "aac", "-b:a", "128k", "-ar", "44100"],
-            "videos": ["-an", "-vf", "scale=trunc(iw*min(1\\,1920/iw)/2)*2:trunc(ih*min(1\\,1920/iw)/2)*2", "-c:v", "libx264", "-crf", "24", "-pix_fmt", "yuv420p", "-movflags", "+faststart"],
-        }[kind]
-        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(source), *options, str(target)], check=True)
+    options = {
+        "bgm": ["-vn", "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "44100"],
+        "ambient": ["-vn", "-c:a", "aac", "-b:a", "128k", "-ar", "44100"],
+        "videos": ["-an", "-vf", "scale=trunc(iw*min(1\\,1920/iw)/2)*2:trunc(ih*min(1\\,1920/iw)/2)*2", "-c:v", "libx264", "-crf", "24", "-pix_fmt", "yuv420p", "-movflags", "+faststart"],
+    }[kind]
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(source), *options, str(target)], check=True)
 
 def main():
     creds = service_account.Credentials.from_service_account_info(
@@ -58,8 +51,6 @@ def main():
             if item["name"] in folders:
                 raise ValueError("Duplicate asset folder: " + item["name"])
             folders[item["name"]] = item["id"]
-    if "images" not in folders:
-        raise ValueError("images folder not found; verify Drive sharing")
     with tempfile.TemporaryDirectory() as tmp:
         pending = []
         seen = set()
@@ -90,8 +81,6 @@ def main():
                 if converted.stat().st_size > 90 * 1024 * 1024:
                     raise ValueError("Converted asset exceeds repository limit: " + name.name)
                 pending.append((converted, target))
-        if not pending:
-            raise ValueError("No supported assets found")
         for converted, target in pending:
             target.parent.mkdir(parents=True, exist_ok=True)
             data = converted.read_bytes()
