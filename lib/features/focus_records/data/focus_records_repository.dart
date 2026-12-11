@@ -5,6 +5,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 typedef FocusDetails = ({String title, List<String> tags});
 typedef FocusHistoryItem = ({String duration, String date, FocusDetails? details});
 
+typedef FocusTimeBreakdown = ({
+  Map<String, int> titles,
+  Map<String, int> tags,
+});
+
 class FocusRecordsRepository {
   FocusRecordsRepository(this.prefs) : records = prefs.getStringList('records') ?? [];
   final SharedPreferences prefs;
@@ -47,6 +52,41 @@ class FocusRecordsRepository {
     }
     return Map.unmodifiable(result);
   }
+  FocusTimeBreakdown breakdownSince(
+    DateTime cutoff, {
+    DateTime? endExclusive,
+    String titleQuery = '',
+    String tagQuery = '',
+  }) {
+    final titleNeedle = titleQuery.trim().toLowerCase();
+    final tagNeedle = tagQuery.trim().replaceFirst(RegExp(r'^#+'), '').toLowerCase();
+    final titles = <String, int>{};
+    final tags = <String, int>{};
+    for (final record in records) {
+      final parts = record.split('|');
+      if (parts.length != 4) continue;
+      final date = DateTime.tryParse(parts[0]);
+      final seconds = int.tryParse(parts[1]);
+      if (date == null || date.isBefore(cutoff) ||
+          (endExclusive != null && !date.isBefore(endExclusive)) || seconds == null || seconds <= 0) {
+        continue;
+      }
+      final details = _readDetails(parts[3]);
+      if (details == null) continue;
+      final title = details.title;
+      if (!title.toLowerCase().contains(titleNeedle) ||
+          (tagNeedle.isNotEmpty &&
+              !details.tags.any((tag) => tag.toLowerCase().contains(tagNeedle)))) {
+        continue;
+      }
+      if (title.isNotEmpty) titles[title] = (titles[title] ?? 0) + seconds;
+      for (final tag in details.tags.toSet()) {
+        tags[tag] = (tags[tag] ?? 0) + seconds;
+      }
+    }
+    return (titles: Map.unmodifiable(titles), tags: Map.unmodifiable(tags));
+  }
+
   List<FocusHistoryItem> get history => List.unmodifiable(
     records.reversed.take(20).map((record) {
       final parts = record.split('|');

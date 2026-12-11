@@ -1,14 +1,19 @@
 import '../../../core/localization/strings.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../shared/widgets/ad_placeholder.dart';
+import '../application/focus_records_controller.dart';
 import '../data/focus_records_repository.dart';
 
 class FocusRecordsPage extends StatelessWidget {
-  const FocusRecordsPage({super.key,required this.period,required this.onPeriod,required this.totalLabel,required this.periodLabel,required this.count,required this.history,required this.complete});
+  const FocusRecordsPage({super.key,required this.period,required this.onPeriod,required this.totalLabel,required this.periodLabel,required this.count,required this.history,required this.breakdown,required this.dates,required this.titleQuery,required this.tagQuery,required this.onFilter,required this.complete});
   final int period, count;
   final ValueChanged<int> onPeriod;
   final String totalLabel, periodLabel;
   final List<FocusHistoryItem> history;
+  final FocusTimeBreakdown breakdown;
+  final DateTimeRangeFilter? dates;
+  final String titleQuery, tagQuery;
+  final void Function(DateTimeRangeFilter?, String, String) onFilter;
   final bool complete;
   @override
   Widget build(BuildContext context){
@@ -18,6 +23,43 @@ class FocusRecordsPage extends StatelessWidget {
       SegmentedButton<int>(segments:[ButtonSegment(value:0,label:Text(tr(context, '日間'))),ButtonSegment(value:1,label:Text(tr(context, '週間'))),ButtonSegment(value:2,label:Text(tr(context, '月間')))],selected:{period},onSelectionChanged:(s)=>onPeriod(s.first)),
       const SizedBox(height:20),Text(bilingual(context, periodLabel, periodLabel.replaceAll('時間', ' h ').replaceAll('分', ' min')),style:Theme.of(context).textTheme.headlineSmall),
       const SizedBox(height:12),
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(bilingual(context, '集中時間の分析', 'Focus time analysis')),
+        trailing: OutlinedButton.icon(
+          icon: const Icon(Icons.filter_list),
+          label: Text(bilingual(context, '検索条件', 'Filters')),
+          onPressed: () => showDialog<void>(
+            context: context,
+            builder: (_) => _AnalysisFilters(
+              dates: dates, title: titleQuery, tag: tagQuery, onApply: onFilter,
+            ),
+          ),
+        ),
+      ),
+      if (dates != null || titleQuery.isNotEmpty || tagQuery.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text([
+            if (dates case final range?)
+              '${MaterialLocalizations.of(context).formatShortDate(range.start)} – ${MaterialLocalizations.of(context).formatShortDate(range.end)}',
+            if (titleQuery.isNotEmpty) titleQuery,
+            if (tagQuery.isNotEmpty) '#$tagQuery',
+          ].join(' · ')),
+        ),
+      if (breakdown.titles.isEmpty && breakdown.tags.isEmpty)
+        Text(bilingual(context, '条件に一致するタイトル・タグ付きの記録はありません。', 'No titled or tagged sessions match.')),
+      if (breakdown.titles.isNotEmpty)
+        _FocusTimeSection(
+          title: bilingual(context, 'タイトル別', 'By title'),
+          totals: breakdown.titles,
+        ),
+      if (breakdown.tags.isNotEmpty)
+        _FocusTimeSection(
+          title: bilingual(context, 'タグ別', 'By tag'),
+          totals: breakdown.tags,
+          help: bilingual(context, '複数タグの集中時間は各タグに計上されます。', 'A session with several tags counts toward each tag.'),
+        ),
       for (final record in history)
         _FocusHistoryTile(record: record),
       AdPlaceholder(hidden:complete),
@@ -45,6 +87,122 @@ class _FocusHistoryTile extends StatelessWidget {
         if (title.isNotEmpty) duration,
         if (tags.isNotEmpty) tags.map((tag) => '#$tag').join('  '),
       ].join(' · ')),
+    );
+  }
+}
+
+class _FocusTimeSection extends StatelessWidget {
+  const _FocusTimeSection({required this.title, required this.totals, this.help});
+
+  final String title;
+  final Map<String, int> totals;
+  final String? help;
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = totals.entries.toList()
+      ..sort((a, b) {
+        final byDuration = b.value.compareTo(a.value);
+        return byDuration == 0 ? a.key.compareTo(b.key) : byDuration;
+      });
+    return Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ListTile(title: Text(title), subtitle: help == null ? null : Text(help!)),
+          for (final entry in entries)
+            ListTile(
+              dense: true,
+              title: Text(entry.key),
+              trailing: Text(_duration(context, entry.value)),
+            ),
+        ],
+      ),
+    );
+  }
+
+  String _duration(BuildContext context, int seconds) {
+    final hours = seconds ~/ 3600;
+    final minutes = seconds % 3600 ~/ 60;
+    if (seconds < 60) return bilingual(context, '$seconds秒', '$seconds s');
+    return bilingual(context, '$hours時間$minutes分', '$hours h $minutes min');
+  }
+}
+
+class _AnalysisFilters extends StatefulWidget {
+  const _AnalysisFilters({
+    required this.dates, required this.title, required this.tag, required this.onApply,
+  });
+  final DateTimeRangeFilter? dates;
+  final String title, tag;
+  final void Function(DateTimeRangeFilter?, String, String) onApply;
+
+  @override
+  State<_AnalysisFilters> createState() => _AnalysisFiltersState();
+}
+
+class _AnalysisFiltersState extends State<_AnalysisFilters> {
+  late DateTimeRangeFilter? _dates = widget.dates;
+  late String _title = widget.title;
+  late String _tag = widget.tag;
+
+  Future<void> _chooseDates() async {
+    final dates = _dates;
+    final selected = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2000),
+      lastDate: DateUtils.dateOnly(DateTime.now()),
+      initialDateRange: dates == null ? null : DateTimeRange(start: dates.start, end: dates.end),
+    );
+    if (mounted && selected != null) {
+      setState(() => _dates = (start: selected.start, end: selected.end));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dateFormat = MaterialLocalizations.of(context);
+    final dates = _dates;
+    return AlertDialog(
+      title: Text(bilingual(context, '分析の検索条件', 'Analysis filters')),
+      scrollable: true,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          OutlinedButton(
+            onPressed: _chooseDates,
+            child: Text(dates == null
+                ? bilingual(context, '開始日と終了日を選択', 'Choose start and end dates')
+                : '${dateFormat.formatShortDate(dates.start)} – ${dateFormat.formatShortDate(dates.end)}'),
+          ),
+          TextFormField(
+            initialValue: _title,
+            onChanged: (value) => _title = value,
+            decoration: InputDecoration(labelText: bilingual(context, 'タイトルで検索', 'Search titles')),
+          ),
+          TextFormField(
+            initialValue: _tag,
+            onChanged: (value) => _tag = value,
+            decoration: InputDecoration(labelText: bilingual(context, 'タグで検索', 'Search tags')),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () {
+            widget.onApply(null, '', '');
+            Navigator.of(context).pop();
+          },
+          child: Text(bilingual(context, '条件をクリア', 'Clear filters')),
+        ),
+        FilledButton(
+          onPressed: () {
+            widget.onApply(_dates, _title.trim(), _tag.trim());
+            Navigator.of(context).pop();
+          },
+          child: Text(bilingual(context, '適用', 'Apply')),
+        ),
+      ],
     );
   }
 }
