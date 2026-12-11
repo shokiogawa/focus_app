@@ -23,15 +23,15 @@ capture() {
   mkdir -p "app-store-preview/$output"
   echo "Booting $output: $udid"
   xcrun simctl boot "$udid" || true
-  xcrun simctl bootstatus "$udid" -b
-  xcrun simctl status_bar "$udid" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryLevel 100
+  perl -e 'alarm shift; exec @ARGV' 190 xcrun simctl bootstatus "$udid" -b || true
+  perl -e 'alarm shift; exec @ARGV' 12 xcrun simctl status_bar "$udid" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --batteryLevel 100 || true
   echo "Installing $bundle_id"
-  xcrun simctl install "$udid" "$app"
+  perl -e 'alarm shift; exec @ARGV' 45 xcrun simctl install "$udid" "$app"
   for item in '0:01_focus_timer' '1:02_summer_map' '2:03_focus_analysis'; do
     echo "Launching $item"
-    SIMCTL_CHILD_NATSUMORI_CAPTURE_PAGE="${item%%:*}" xcrun simctl launch --terminate-running-process "$udid" "$bundle_id"
+    SIMCTL_CHILD_NATSUMORI_CAPTURE_PAGE="${item%%:*}" perl -e 'alarm shift; exec @ARGV' 45 xcrun simctl launch --terminate-running-process "$udid" "$bundle_id"
     sleep 12
-    xcrun simctl io "$udid" screenshot "app-store-preview/$output/${item#*:}.png"
+    perl -e 'alarm shift; exec @ARGV' 45 xcrun simctl io "$udid" screenshot "app-store-preview/$output/${item#*:}.png"
   done
   echo "Finished $output"
 }
