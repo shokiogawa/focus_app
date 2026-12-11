@@ -23,11 +23,11 @@ capture() {
   mkdir -p "app-store-preview/$output"
   xcrun simctl boot "$udid" || true
   xcrun simctl bootstatus "$udid" -b
-  xcrun simctl status_bar "$udid" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState unplugged --batteryLevel 100
+  xcrun simctl status_bar "$udid" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryLevel 100
   xcrun simctl install "$udid" "$app"
   for item in '0:01_focus_timer' '1:02_summer_map' '2:03_focus_analysis'; do
     SIMCTL_CHILD_NATSUMORI_CAPTURE_PAGE="${item%%:*}" xcrun simctl launch --terminate-running-process "$udid" "$bundle_id"
-    sleep 8
+    sleep 12
     xcrun simctl io "$udid" screenshot "app-store-preview/$output/${item#*:}.png"
   done
   xcrun simctl shutdown "$udid"
