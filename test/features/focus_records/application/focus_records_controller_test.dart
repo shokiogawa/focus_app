@@ -41,6 +41,31 @@ void main() {
     controller.selectPeriod(3);
     expect(c.read(focusRecordsProvider), before);
   });
+  test('analysis combines date, title and tag conditions and includes the end day', () async {
+    final c = await testContainer({'records': ['2026-01-10T09:00:00|60']});
+    final controller = c.read(focusRecordsProvider.notifier);
+    controller.add(3600, sessionStart: DateTime(2026, 1, 9, 23, 59),
+        details: (title: 'Math review', tags: ['School']));
+    controller.add(1200, sessionStart: DateTime(2026, 1, 10, 23, 59),
+        details: (title: 'Math review', tags: ['School', 'Review']));
+    controller.add(600, sessionStart: DateTime(2026, 1, 11),
+        details: (title: 'Math review', tags: ['School']));
+    controller.add(180, sessionStart: DateTime(2026, 1, 10, 12),
+        details: (title: 'Reading', tags: ['School']));
+    controller.add(300, sessionStart: DateTime(2026, 1, 10, 13),
+        details: (title: 'Math practice', tags: ['Private']));
+
+    controller.filterAnalysis(
+      (start: DateTime(2026, 1, 10), end: DateTime(2026, 1, 10)),
+      'MATH',
+      '#school',
+    );
+    final state = c.read(focusRecordsProvider);
+    expect(state.breakdown.titles, {'Math review': 1200});
+    expect(state.breakdown.tags, {'School': 1200, 'Review': 1200});
+    expect(state.totalSeconds, 5940);
+    expect(state.history.length, 6);
+  });
   test('history shows at most 20 entries without losing total', () async {
     final c = await testContainer({'records': List.generate(21, (i) => '2026-01-01T00:00:00|60')});
     final s = c.read(focusRecordsProvider);
