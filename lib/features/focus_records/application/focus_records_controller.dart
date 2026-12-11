@@ -1,10 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/preferences_provider.dart';
 import '../data/focus_records_repository.dart';
+import '../domain/focus_tag.dart';
 
 typedef DateTimeRangeFilter = ({DateTime start, DateTime end});
 
-typedef FocusRecordsState = ({int period, int totalSeconds, Map<int, int> sceneSeconds, int count, String totalLabel, String periodLabel, List<FocusHistoryItem> history, FocusTimeBreakdown breakdown, DateTimeRangeFilter? dates, String titleQuery, String tagQuery});
+typedef FocusRecordsState = ({int period, int totalSeconds, Map<int, int> sceneSeconds, int count, String totalLabel, String periodLabel, List<FocusHistoryItem> history, FocusTimeBreakdown breakdown, DateTimeRangeFilter? dates, String titleQuery, String tagQuery, List<String> tagOptions});
 final focusRecordsRepositoryProvider = Provider<FocusRecordsRepository>((ref) => FocusRecordsRepository(ref.watch(preferencesProvider)));
 final focusRecordsProvider = NotifierProvider<FocusRecordsController, FocusRecordsState>(FocusRecordsController.new);
 
@@ -30,13 +31,18 @@ class FocusRecordsController extends Notifier<FocusRecordsState> {
         titleQuery: _titleQuery,
         tagQuery: _tagQuery,
       ),
-      dates: _dates, titleQuery: _titleQuery, tagQuery: _tagQuery);
+      dates: _dates, titleQuery: _titleQuery, tagQuery: _tagQuery,
+      tagOptions: List.unmodifiable({
+        ...FocusTag.values.map((tag) => tag.id),
+        ...repository.savedTags,
+      }),
+    );
   }
 
   void filterAnalysis(DateTimeRangeFilter? dates, String title, String tag) {
     _dates = dates;
     _titleQuery = title;
-    _tagQuery = tag;
+    _tagQuery = FocusTag.normalize(tag);
     state = _snapshot(ref.read(focusRecordsRepositoryProvider), state.period);
   }
   void selectPeriod(int value) {

@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../domain/focus_tag.dart';
+
 typedef FocusDetails = ({String title, List<String> tags});
 typedef FocusHistoryItem = ({String duration, String date, FocusDetails? details});
 
@@ -59,7 +61,7 @@ class FocusRecordsRepository {
     String tagQuery = '',
   }) {
     final titleNeedle = titleQuery.trim().toLowerCase();
-    final tagNeedle = tagQuery.trim().replaceFirst(RegExp(r'^#+'), '').toLowerCase();
+    final tagNeedle = FocusTag.normalize(tagQuery).toLowerCase();
     final titles = <String, int>{};
     final tags = <String, int>{};
     for (final record in records) {
@@ -76,7 +78,7 @@ class FocusRecordsRepository {
       final title = details.title;
       if (!title.toLowerCase().contains(titleNeedle) ||
           (tagNeedle.isNotEmpty &&
-              !details.tags.any((tag) => tag.toLowerCase().contains(tagNeedle)))) {
+              !details.tags.any((tag) => tag.toLowerCase() == tagNeedle))) {
         continue;
       }
       if (title.isNotEmpty) titles[title] = (titles[title] ?? 0) + seconds;
@@ -85,6 +87,17 @@ class FocusRecordsRepository {
       }
     }
     return (titles: Map.unmodifiable(titles), tags: Map.unmodifiable(tags));
+  }
+
+  Set<String> get savedTags {
+    final result = <String>{};
+    for (final record in records) {
+      final parts = record.split('|');
+      if (parts.length != 4) continue;
+      final details = _readDetails(parts[3]);
+      if (details != null) result.addAll(details.tags);
+    }
+    return Set.unmodifiable(result);
   }
 
   List<FocusHistoryItem> get history => List.unmodifiable(
@@ -101,7 +114,10 @@ class FocusRecordsRepository {
   FocusDetails? _readDetails(String value) {
     try {
       final data = jsonDecode(Uri.decodeComponent(value)) as Map<String, dynamic>;
-      return (title: data['title'] as String, tags: List<String>.unmodifiable(data['tags'] as List));
+      return (title: data['title'] as String, tags: List<String>.unmodifiable(
+        (data['tags'] as List).cast<String>().map(FocusTag.normalize)
+            .where((tag) => tag.isNotEmpty).toSet(),
+      ));
     } on FormatException {
       return null;
     } on TypeError {
