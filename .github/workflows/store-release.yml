@@ -52,7 +52,10 @@ jobs:
           python3 scripts/configure_release_signing.py
       - run: flutter build appbundle --release --build-number "${{ github.run_number }}"
       - name: Verify signature
-        run: jarsigner -verify build/app/outputs/bundle/release/app-release.aab
+        run: |
+          set -euo pipefail
+          LC_ALL=C jarsigner -verify build/app/outputs/bundle/release/app-release.aab | tee "$RUNNER_TEMP/aab-signature.txt"
+          grep -Fxq 'jar verified.' "$RUNNER_TEMP/aab-signature.txt"
       - name: Verify BGM in signed bundle (do not publish private assets as an artifact)
         run: |
           python3 - <<'PY'
