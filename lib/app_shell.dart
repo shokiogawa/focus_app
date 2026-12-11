@@ -130,3 +130,36 @@ class _SummerHomeState extends ConsumerState<SummerHome> {
                 !ref.watch(purchaseProvider.select((s) => s.complete));
             final bannerId = showAds ? ref.watch(adsProvider).bannerId : null;
             return SafeArea(child: FocusRecordsPage(period: records.period, onPeriod: ref.read(focusRecordsProvider.notifier).selectPeriod, totalLabel: records.totalLabel, periodLabel: records.periodLabel, count: records.count, history: records.history, breakdown: records.breakdown, dates: records.dates, titleQuery: records.titleQuery, tagQuery: records.tagQuery, onFilter: ref.read(focusRecordsProvider.notifier).filterAnalysis, banner: bannerId == null ? null : RecordsBanner(unit: bannerId)));
+          default:
+            final purchases = ref.watch(purchaseProvider);
+            final privacy = ref.watch(adsProvider).privacyOptionsRequired;
+            final running = ref.watch(focusTimerProvider.select((s) => s.running));
+            return SafeArea(child: SettingsPage(
+              soundControls: const _SoundControls(),
+              ownedCount: purchases.owned.length,
+              complete: purchases.complete,
+              showAdPrivacyOptions: privacy,
+              onAdPrivacyOptions: !running ? () {
+                unawaited(ref.read(adsProvider.notifier).openPrivacyOptions(_canPresentAds));
+              } : null,
+            ));
+        }
+      }),
+      bottomNavigationBar: immersive ? null : NavigationBar(backgroundColor: home ? const Color(0xcc141917) : null, selectedIndex: page, onDestinationSelected: ref.read(navigationProvider.notifier).select, destinations: [
+        NavigationDestination(icon: const Icon(Icons.home_outlined), label: tr(context, 'ホーム')),
+        NavigationDestination(icon: const Icon(Icons.map_outlined), label: tr(context, '夏めぐり')),
+        NavigationDestination(icon: const Icon(Icons.bar_chart), label: tr(context, '記録')),
+        NavigationDestination(icon: const Icon(Icons.settings_outlined), label: tr(context, '設定')),
+      ]),
+    );
+  }
+}
+class _SoundControls extends ConsumerWidget {
+  const _SoundControls();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sound = ref.watch(soundSettingsProvider);
+    final controller = ref.read(soundSettingsProvider.notifier);
+    return SoundControls(bgm: sound.bgm, ambient: sound.ambient, motion: sound.motion, onBgm: controller.setBgm, onAmbient: controller.setAmbient, onMotion: controller.setMotion);
+  }
+}
