@@ -2,6 +2,9 @@ name: Capture Google Play tablet screenshots
 on:
   push:
     branches: [preview/google-play-tablet-assets]
+concurrency:
+  group: play-capture-branch
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
