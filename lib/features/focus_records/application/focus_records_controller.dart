@@ -2,11 +2,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/preferences_provider.dart';
 import '../data/focus_records_repository.dart';
 
-typedef FocusRecordsState = ({int period, int totalSeconds, Map<int, int> sceneSeconds, int count, String totalLabel, String periodLabel, List<({String duration,String date})> history});
+typedef DateTimeRangeFilter = ({DateTime start, DateTime end});
+
+typedef FocusRecordsState = ({int period, int totalSeconds, Map<int, int> sceneSeconds, int count, String totalLabel, String periodLabel, List<FocusHistoryItem> history, FocusTimeBreakdown breakdown, DateTimeRangeFilter? dates, String titleQuery, String tagQuery});
 final focusRecordsRepositoryProvider = Provider<FocusRecordsRepository>((ref) => FocusRecordsRepository(ref.watch(preferencesProvider)));
 final focusRecordsProvider = NotifierProvider<FocusRecordsController, FocusRecordsState>(FocusRecordsController.new);
 
 class FocusRecordsController extends Notifier<FocusRecordsState> {
+  DateTimeRangeFilter? _dates;
+  String _titleQuery = '';
+  String _tagQuery = '';
+
   @override
   FocusRecordsState build() => _snapshot(ref.watch(focusRecordsRepositoryProvider), 1);
 
@@ -17,15 +23,30 @@ class FocusRecordsController extends Notifier<FocusRecordsState> {
     final total = repository.secondsSince(null);
     return (period: period, totalSeconds: total, sceneSeconds: repository.sceneSeconds, count: repository.records.length,
       totalLabel: repository.fmt(total), periodLabel: repository.fmt(repository.secondsSince(start)),
-      history: List.unmodifiable(repository.records.reversed.take(20).map((r) => (duration: repository.fmt(int.tryParse(r.split('|').length > 1 ? r.split('|')[1] : '') ?? 0), date: r.split('|').first.split('T').first))));
+      history: repository.history,
+      breakdown: repository.breakdownSince(
+        _dates?.start ?? start,
+        endExclusive: _dates == null ? null : DateTime(_dates!.end.year, _dates!.end.month, _dates!.end.day + 1),
+        titleQuery: _titleQuery,
+        tagQuery: _tagQuery,
+      ),
+      dates: _dates, titleQuery: _titleQuery, tagQuery: _tagQuery);
+  }
+
+  void filterAnalysis(DateTimeRangeFilter? dates, String title, String tag) {
+    _dates = dates;
+    _titleQuery = title;
+    _tagQuery = tag;
+    state = _snapshot(ref.read(focusRecordsRepositoryProvider), state.period);
   }
   void selectPeriod(int value) {
     if (value < 0 || value > 2) return;
+    _dates = null;
     state = _snapshot(ref.read(focusRecordsRepositoryProvider), value);
   }
-  void add(int seconds, {int? scene, DateTime? sessionStart}) {
+  void add(int seconds, {int? scene, DateTime? sessionStart, FocusDetails? details}) {
     final repository = ref.read(focusRecordsRepositoryProvider);
-    repository.add(seconds, scene: scene, sessionStart: sessionStart);
+    repository.add(seconds, scene: scene, sessionStart: sessionStart, details: details);
     state = _snapshot(repository, state.period);
   }
 }

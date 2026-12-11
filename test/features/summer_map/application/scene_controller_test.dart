@@ -20,7 +20,7 @@ void main() {
   });
   test('initial scene and unlocked scenes', () async {
     final c = await testContainer();
-    expect(c.read(sceneProvider), (selected: 5, playing: true, immersive: false));
+    expect(c.read(sceneProvider), (selected: 0, playing: true, immersive: false));
     expect(c.read(unlockedScenesProvider), {0, 1, 2, 3, 4, 5, 6, 7, 8});
   });
   test('all scenes are selectable without purchases or focus records', () async {
@@ -40,9 +40,9 @@ void main() {
     final controller = c.read(sceneProvider.notifier);
     controller.togglePlay();
     controller.toggleImmersive();
-    expect(c.read(sceneProvider), (selected: 5, playing: false, immersive: true));
-    controller.choose(0);
-    expect(c.read(sceneProvider), (selected: 0, playing: true, immersive: true));
+    expect(c.read(sceneProvider), (selected: 0, playing: false, immersive: true));
+    controller.choose(1);
+    expect(c.read(sceneProvider), (selected: 1, playing: true, immersive: true));
     controller.setPlaying(false);
     expect(c.read(sceneProvider).playing, isFalse);
   });

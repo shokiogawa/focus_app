@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:focus_app/core/providers/preferences_provider.dart';
 import 'package:focus_app/features/focus_timer/application/focus_timer_controller.dart';
@@ -70,6 +72,30 @@ void main() {
     expect(c.read(focusRecordsProvider).sceneSeconds[2], 3600);
     expect(c.read(focusRecordsProvider).count, 1);
     expect(prefs.getString('active_focus_session_v1'), isNull);
+  });
+  test('restored focus details are saved with the completed session', () async {
+    final started = DateTime.now().subtract(const Duration(minutes: 2));
+    final c = await testContainer();
+    final prefs = c.read(preferencesProvider);
+    await prefs.setString('active_focus_session_v1', jsonEncode({
+      'started': started.toIso8601String(),
+      'deadline': started.add(const Duration(minutes: 1)).toIso8601String(),
+      'scene': 2,
+      'minutes': 1,
+      'remaining': 60,
+      'paused': false,
+      'pomodoro': false,
+      'resting': false,
+      'breakMinutes': 5,
+      'title': '数学 | 復習',
+      'tags': ['勉強', '数学'],
+    }));
+
+    c.read(focusTimerProvider.notifier).refresh();
+    final records = c.read(focusRecordsProvider);
+    expect(records.sceneSeconds, {2: 60});
+    expect(records.history.single.details?.title, '数学 | 復習');
+    expect(records.history.single.details?.tags, ['勉強', '数学']);
   });
   test('restored running timer uses deadline rather than tick count', () async {
     final c = await testContainer();

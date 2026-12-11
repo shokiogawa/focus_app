@@ -76,7 +76,7 @@ class SummerHome extends ConsumerWidget {
             final bgm = ref.watch(bgmProvider);
             final sc = ref.read(sceneProvider.notifier);
             final tc = ref.read(focusTimerProvider.notifier);
-            return HomePage(motion: ref.watch(soundSettingsProvider.select((s) => s.motion)), bgmStatus: bgm, scene: scene.selected, immersive: scene.immersive, playing: scene.playing, onImmersive: sc.toggleImmersive, onPlay: sc.togglePlay, minutes: timer.minutes, remaining: timer.remaining, running: timer.running, paused: timer.paused, pomodoro: timer.pomodoro, resting: timer.resting, breakMinutes: timer.breakMinutes, onPause: tc.pauseOrResume, onPomodoro: tc.setPomodoro, onBreak: tc.selectBreak, onMinutes: tc.select, onTimer: () => tc.toggle(scene: scene.selected), soundControls: const _SoundControls(), unlocked: ref.watch(unlockedScenesProvider), completed: ref.watch(completedScenesProvider), onMap: () => ref.read(navigationProvider.notifier).select(1), onChoose: (i) => choose(ref, i));
+            return HomePage(motion: ref.watch(soundSettingsProvider.select((s) => s.motion)), bgmStatus: bgm, scene: scene.selected, immersive: scene.immersive, playing: scene.playing, onImmersive: sc.toggleImmersive, onPlay: sc.togglePlay, minutes: timer.minutes, remaining: timer.remaining, running: timer.running, paused: timer.paused, pomodoro: timer.pomodoro, resting: timer.resting, breakMinutes: timer.breakMinutes, onPause: tc.pauseOrResume, onPomodoro: tc.setPomodoro, onBreak: tc.selectBreak, onMinutes: tc.select, onTimer: (details) => tc.toggle(scene: scene.selected, details: details), soundControls: const _SoundControls(), unlocked: ref.watch(unlockedScenesProvider), completed: ref.watch(completedScenesProvider), onMap: () => ref.read(navigationProvider.notifier).select(1), onChoose: (i) => choose(ref, i));
           case 1:
             final unlocked = ref.watch(unlockedScenesProvider);
             return SafeArea(child: SummerMapPage(sceneSeconds: ref.watch(focusRecordsProvider.select((s) => s.sceneSeconds)), completedScenes: ref.watch(completedScenesProvider), filter: ref.watch(sceneFilterProvider), onFilter: ref.read(sceneFilterProvider.notifier).select, unlocked: unlocked.contains, choose: (i) {
@@ -88,7 +88,7 @@ class SummerHome extends ConsumerWidget {
             }, purchase: (i) => purchase(context, ref, i), complete: ref.watch(purchaseProvider.select((s) => s.complete))));
           case 2:
             final records = ref.watch(focusRecordsProvider);
-            return SafeArea(child: FocusRecordsPage(period: records.period, onPeriod: ref.read(focusRecordsProvider.notifier).selectPeriod, totalLabel: records.totalLabel, periodLabel: records.periodLabel, count: records.count, history: records.history, complete: ref.watch(purchaseProvider.select((s) => s.complete))));
+            return SafeArea(child: FocusRecordsPage(period: records.period, onPeriod: ref.read(focusRecordsProvider.notifier).selectPeriod, totalLabel: records.totalLabel, periodLabel: records.periodLabel, count: records.count, history: records.history, breakdown: records.breakdown, dates: records.dates, titleQuery: records.titleQuery, tagQuery: records.tagQuery, onFilter: ref.read(focusRecordsProvider.notifier).filterAnalysis, complete: ref.watch(purchaseProvider.select((s) => s.complete))));
           default:
             final purchases = ref.watch(purchaseProvider);
             return SafeArea(child: SettingsPage(soundControls: const _SoundControls(), ownedCount: purchases.owned.length, complete: purchases.complete));
