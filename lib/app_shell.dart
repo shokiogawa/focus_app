@@ -66,7 +66,7 @@ class SummerHome extends ConsumerWidget {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(bilingual(context, '思い出を達成しました！ $title', 'Memory completed! $title'))));
     });
     return Scaffold(
-      extendBody: false,
+      extendBody: home && !immersive,
       appBar: home || immersive ? null : AppBar(title: Text('natumori'), actions: [IconButton(onPressed: () => ref.read(navigationProvider.notifier).select(3), icon: const Icon(Icons.settings_outlined))]),
       body: Consumer(builder: (context, ref, _) {
         switch (page) {
@@ -94,7 +94,7 @@ class SummerHome extends ConsumerWidget {
             return SafeArea(child: SettingsPage(soundControls: const _SoundControls(), ownedCount: purchases.owned.length, complete: purchases.complete));
         }
       }),
-      bottomNavigationBar: immersive ? null : NavigationBar(backgroundColor: home ? const Color(0xcc141917) : null, selectedIndex: page, onDestinationSelected: ref.read(navigationProvider.notifier).select, destinations: [
+      bottomNavigationBar: immersive ? null : NavigationBar(backgroundColor: home ? const Color(0xe6141917) : null, selectedIndex: page, onDestinationSelected: ref.read(navigationProvider.notifier).select, destinations: [
         NavigationDestination(icon: const Icon(Icons.home_outlined), label: tr(context, 'ホーム')),
         NavigationDestination(icon: const Icon(Icons.map_outlined), label: tr(context, '夏めぐり')),
         NavigationDestination(icon: const Icon(Icons.bar_chart), label: tr(context, '記録')),
