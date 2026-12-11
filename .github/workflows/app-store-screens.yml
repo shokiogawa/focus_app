@@ -1,15 +1,20 @@
 name: Capture App Store screenshots
 on:
   push:
-    branches: [preview/app-store-screens]
+    branches: [preview/app-store-device-screens]
 permissions:
   contents: read
 concurrency:
-  group: app-store-preview
+  group: app-store-device-screens
   cancel-in-progress: true
 jobs:
   capture:
-    runs-on: macos-latest
+    runs-on: macos-15
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iphone, ipad]
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -26,10 +31,10 @@ jobs:
           flutter pub get
           flutter build ios --simulator --debug
       - name: Capture native iPhone and iPad screens
-        run: bash scripts/capture_app_store_screens.sh
+        run: bash scripts/capture_app_store_screens.sh "${{ matrix.device }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: natsumori-app-store-screenshots
+          name: natsumori-app-store-${{ matrix.device }}
           path: app-store-preview/
           if-no-files-found: error
