@@ -8,6 +8,8 @@ import '../../summer_map/domain/scene.dart';
 import '../data/bgm_player.dart';
 import '../data/background_audio.dart';
 
+const _fallbackBgm = 'assets/audio/bgm/dream_culture.mp3';
+
 enum BgmStatus { loading, unavailable, ready, playing, paused, error }
 final bgmPlayerProvider = Provider<BgmPlayer>((ref) => backgroundPlayer);
 final bgmProvider = NotifierProvider<BgmController, BgmStatus>(BgmController.new);
@@ -50,7 +52,8 @@ class BgmController extends Notifier<BgmStatus> {
     final revision = ++_revision;
     final scene = ref.read(sceneProvider);
     final volume = ref.read(soundSettingsProvider);
-    final asset = scenes[scene.selected].bgmAsset;
+    final selectedScene = scenes[scene.selected];
+    final asset = selectedScene.bgmAsset;
     final player = ref.read(bgmPlayerProvider);
     _queue = _queue.then((_) async {
       if (_disposed || revision != _revision) return;
@@ -63,14 +66,20 @@ class BgmController extends Notifier<BgmStatus> {
           final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
           if (_disposed || revision != _revision) return;
           final assets = manifest.listAssets();
-          final stem = asset.replaceFirst('assets/audio/bgm/', '').replaceFirst('.mp3', '');
-          final bgm = assets.contains(asset) ? asset : assets.contains('assets/audio/bgm/$stem.wav') ? 'assets/audio/bgm/$stem.wav' : null;
-          final ambient = assets.contains('assets/audio/ambient/$stem.m4a') ? 'assets/audio/ambient/$stem.m4a' : assets.contains('assets/audio/ambient/$stem.wav') ? 'assets/audio/ambient/$stem.wav' : null;
+          final bgm = _firstAvailable(assets, [
+            asset,
+            asset.replaceFirst('.mp3', '.wav'),
+            _fallbackBgm,
+          ]);
+          final ambient = _firstAvailable(assets, [
+            selectedScene.ambientAsset,
+            selectedScene.ambientAsset.replaceFirst('.m4a', '.wav'),
+          ]);
           if (bgm == null && ambient == null) {
             state = BgmStatus.unavailable;
             return;
           }
-          await player.load(bgm, scenes[scene.selected].title, ambient: ambient);
+          await player.load(bgm, selectedScene.title, ambient: ambient);
           if (_disposed) return;
           _loadedAsset = asset;
           if (revision != _revision) return;
@@ -94,4 +103,11 @@ class BgmController extends Notifier<BgmStatus> {
       }
     });
   }
+}
+
+String? _firstAvailable(List<String> assets, List<String> candidates) {
+  for (final candidate in candidates) {
+    if (assets.contains(candidate)) return candidate;
+  }
+  return null;
 }

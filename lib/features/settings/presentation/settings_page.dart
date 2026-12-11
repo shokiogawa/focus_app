@@ -13,6 +13,21 @@ class SettingsPage extends StatelessWidget {
     ListTile(title:Text(tr(context, '外観')),subtitle:Text(tr(context, 'ダークテーマ'))),
     ListTile(title:Text(tr(context, '購入済み風景（デモ）')),subtitle:Text(bilingual(context, '$ownedCount種類', '$ownedCount scenes'))),
     ListTile(title:Text(tr(context, '広告')),subtitle:Text(complete?tr(context, '解除済み'):tr(context, '表示あり'))),
+    ExpansionTile(
+      title: Text(bilingual(context, '使用素材', 'Audio credits')),
+      children: const [
+        Padding(
+          padding: EdgeInsets.all(16),
+          child: SelectableText(
+            'Dream Culture — Kevin MacLeod\n'
+            'https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300046\n\n'
+            'Tanna japonensis v01 — Σ64 (excerpted and mixed / 抜粋・ミックス)\n'
+            'https://commons.wikimedia.org/wiki/File:Tanna_japonensis_v01.ogg\n\n'
+            'CC BY 4.0\nhttps://creativecommons.org/licenses/by/4.0/',
+          ),
+        ),
+      ],
+    ),
     ListTile(title:Text(tr(context, 'あの夏のつづき')),subtitle:Text(tr(context, 'v0.1.0 サンプル'))),
   ]);
 
