@@ -1,3 +1,5 @@
+import '../../focus_records/data/focus_records_repository.dart';
+import 'focus_details_dialog.dart';
 import '../../../core/localization/strings.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../summer_map/domain/scene.dart';
@@ -13,7 +15,8 @@ class HomePage extends StatelessWidget {
   final VoidCallback onPause;
   final ValueChanged<bool> onPomodoro;
   final ValueChanged<int> onBreak;
-  final VoidCallback onImmersive, onPlay, onTimer;
+  final VoidCallback onImmersive, onPlay;
+  final ValueChanged<FocusDetails?> onTimer;
   final ValueChanged<int> onMinutes;
   final Widget soundControls;
   final Set<int> unlocked, completed;
@@ -66,6 +69,18 @@ class HomePage extends StatelessWidget {
       ]),
       Row(children: [destination(previous, true), IconButton(tooltip: tr(context, 'マップ'), onPressed: onMap, icon: const Icon(Icons.map_outlined)), destination(next, false)]),
     ]);
+  }
+
+  Future<void> _handleTimer(BuildContext context) async {
+    if (running || resting) {
+      onTimer(null);
+      return;
+    }
+    final details = await showDialog<FocusDetails>(
+      context: context,
+      builder: (_) => const FocusDetailsDialog(),
+    );
+    if (context.mounted && details != null) onTimer(details);
   }
 
   @override
@@ -125,7 +140,7 @@ class HomePage extends StatelessWidget {
                 Expanded(child: OutlinedButton(onPressed: onPause, child: Text(paused ? bilingual(context, '再開', 'Resume') : bilingual(context, '一時停止', 'Pause')))),
                 const SizedBox(width: 8),
               ],
-              Expanded(child: FilledButton(onPressed: onTimer, child: Text(resting ? (running ? bilingual(context, '休憩を終了', 'End break') : bilingual(context, '休憩を始める', 'Start break')) : running ? tr(context, '集中を終了') : tr(context, '集中を始める')))),
+              Expanded(child: FilledButton(onPressed: () => _handleTimer(context), child: Text(resting ? (running ? bilingual(context, '休憩を終了', 'End break') : bilingual(context, '休憩を始める', 'Start break')) : running ? tr(context, '集中を終了') : tr(context, '集中を始める')))),
             ]),
           ])),
               ]),

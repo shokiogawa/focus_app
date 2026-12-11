@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/preferences_provider.dart';
 import '../../focus_records/application/focus_records_controller.dart';
 
+import '../../focus_records/data/focus_records_repository.dart';
+
 typedef FocusTimerState = ({int minutes, int remaining, bool running, bool paused, bool pomodoro, bool resting, int breakMinutes, int completion});
 final focusTimerProvider = NotifierProvider<FocusTimerController, FocusTimerState>(FocusTimerController.new);
 final focusClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
@@ -11,6 +13,7 @@ final focusClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 class FocusTimerController extends Notifier<FocusTimerState> {
   DateTime? _started, _deadline;
   int? _scene;
+  FocusDetails? _details;
   Timer? _timer;
   static const _key = 'active_focus_session_v1';
   DateTime _now() => ref.read(focusClockProvider)();
@@ -29,6 +32,11 @@ class FocusTimerController extends Notifier<FocusTimerState> {
           _started = DateTime.parse(data['started'] as String);
           _deadline = DateTime.tryParse(data['deadline'] as String? ?? '');
           _scene = data['scene'] as int?;
+          final title = data['title'] as String?;
+          final tags = data['tags'] as List?;
+          if (title != null && tags != null) {
+            _details = (title: title, tags: List<String>.unmodifiable(tags));
+          }
           final paused = data['paused'] as bool;
           final minutes = data['minutes'] as int;
           final rest = data['resting'] as bool;
@@ -53,6 +61,7 @@ class FocusTimerController extends Notifier<FocusTimerState> {
         _started = null;
         _deadline = null;
         _scene = null;
+        _details = null;
       }
     }
     return _make(minutes: (prefs.getInt('focus_minutes') ?? 25).clamp(1, 180).toInt(), breakMinutes: (prefs.getInt('break_minutes') ?? 5).clamp(1, 60).toInt(), pomodoro: prefs.getBool('pomodoro_mode') ?? false);
@@ -67,6 +76,7 @@ class FocusTimerController extends Notifier<FocusTimerState> {
   void _save() {
     unawaited(ref.read(preferencesProvider).setString(_key, jsonEncode({
       'started': _started!.toIso8601String(), 'deadline': _deadline?.toIso8601String(), 'scene': _scene,
+      'title': _details?.title, 'tags': _details?.tags,
       'minutes': state.minutes, 'remaining': state.remaining, 'paused': state.paused, 'pomodoro': state.pomodoro,
       'resting': state.resting, 'breakMinutes': state.breakMinutes,
     })));
@@ -92,9 +102,10 @@ class FocusTimerController extends Notifier<FocusTimerState> {
       state = _make(minutes: state.minutes, remaining: left, running: true, pomodoro: state.pomodoro, resting: state.resting, breakMinutes: state.breakMinutes, completion: state.completion);
     }
   }
-  void toggle({int? scene}) {
+  void toggle({int? scene, FocusDetails? details}) {
     if (state.running) { finish(); return; }
     _scene = scene;
+    _details = state.resting ? null : details;
     _started = _now();
     _deadline = _started!.add(Duration(seconds: _duration));
     state = _make(minutes: state.minutes, running: true, pomodoro: state.pomodoro, resting: state.resting, breakMinutes: state.breakMinutes, completion: state.completion);
@@ -122,12 +133,14 @@ class FocusTimerController extends Notifier<FocusTimerState> {
     final elapsed = _duration - (old.paused ? old.remaining : _left(_duration));
     final started = _started!;
     final scene = _scene;
+    final details = _details;
     _timer?.cancel();
     _started = null;
     _deadline = null;
     _scene = null;
+    _details = null;
     state = _make(minutes: old.minutes, pomodoro: old.pomodoro, resting: natural && old.pomodoro && !old.resting, breakMinutes: old.breakMinutes, completion: old.completion + (natural ? 1 : 0));
-    if (!old.resting) ref.read(focusRecordsProvider.notifier).add(elapsed, scene: scene, sessionStart: started);
+    if (!old.resting) ref.read(focusRecordsProvider.notifier).add(elapsed, scene: scene, sessionStart: started, details: details);
     unawaited(ref.read(preferencesProvider).remove(_key));
   }
 }
