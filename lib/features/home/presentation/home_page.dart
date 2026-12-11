@@ -80,17 +80,30 @@ class HomePage extends StatelessWidget {
         ))),
       ]));
     }
-    return ColoredBox(color: const Color(0xff141917), child: SafeArea(
-      child: LayoutBuilder(builder: (context, constraints) {
-        final imageHeight = (constraints.maxHeight * .43).clamp(180.0, 480.0).toDouble();
-        return SingleChildScrollView(child: Column(children: [
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Row(children: [
-            Expanded(child: Text(tr(context, scenes[scene].title), textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge)),
-            IconButton(tooltip: tr(context, '没入モード'), onPressed: onImmersive, icon: const Icon(Icons.fullscreen)),
-          ])),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: _journey(context)),
-          SizedBox(height: imageHeight, width: double.infinity, child: artwork),
-          Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 12), child: Column(children: [
+    return ColoredBox(color: const Color(0xff141917), child: Stack(fit: StackFit.expand, children: [
+      artwork,
+      const IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+          colors: [Color(0xb3000000), Color(0x00000000), Color(0x00000000), Color(0xd9000000), Color(0xf2000000)],
+          stops: [0, .23, .44, .79, 1]),
+      ))),
+      SafeArea(child: LayoutBuilder(builder: (context, constraints) {
+        return SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              Padding(padding: const EdgeInsets.fromLTRB(16, 8, 8, 0), child: Row(children: [
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(tr(context, scenes[scene].title), style: Theme.of(context).textTheme.titleLarge),
+                  Text(tr(context, scenes[scene].location), style: Theme.of(context).textTheme.bodySmall),
+                ])),
+                IconButton(tooltip: tr(context, 'マップ'), onPressed: onMap, icon: const Icon(Icons.map_outlined)),
+                IconButton(tooltip: tr(context, '没入モード'), onPressed: onImmersive, icon: const Icon(Icons.fullscreen)),
+              ])),
+              const SizedBox(height: 72),
+              Column(mainAxisSize: MainAxisSize.min, children: [
+                Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: _journey(context)),
+          Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 12), child: Column(mainAxisSize: MainAxisSize.min, children: [
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               IconButton(onPressed: bgmStatus == BgmStatus.unavailable ? null : onPlay, icon: Icon(playing ? Icons.pause : Icons.play_arrow)),
               Flexible(child: Text(tr(context, scenes[scene].sound), textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall)),
@@ -101,7 +114,7 @@ class HomePage extends StatelessWidget {
             if (bgmStatus == BgmStatus.error || bgmStatus == BgmStatus.unavailable)
               Text(tr(context, bgmStatus == BgmStatus.error ? 'BGM 再生エラー' : 'BGM 素材準備中'), style: Theme.of(context).textTheme.bodySmall),
             Text(resting ? bilingual(context, '休憩タイマー', 'Break timer') : tr(context, '集中タイマー')),
-            Text(clock, style: Theme.of(context).textTheme.displaySmall),
+            Text(clock, style: Theme.of(context).textTheme.displayMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w300)),
             if (!running && !resting) Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 4, children: [
               TextButton(onPressed: () => onPomodoro(!pomodoro), child: Text(bilingual(context, pomodoro ? 'ポモドーロ ON' : 'ポモドーロ OFF', pomodoro ? 'Pomodoro ON' : 'Pomodoro OFF'))),
               TextButton(onPressed: () => _durationDialog(context, false), child: Text(bilingual(context, '集中 $minutes分', 'Focus $minutes min'))),
@@ -115,8 +128,11 @@ class HomePage extends StatelessWidget {
               Expanded(child: FilledButton(onPressed: onTimer, child: Text(resting ? (running ? bilingual(context, '休憩を終了', 'End break') : bilingual(context, '休憩を始める', 'Start break')) : running ? tr(context, '集中を終了') : tr(context, '集中を始める')))),
             ]),
           ])),
-        ]));
-      }),
-    ));
+              ]),
+            ]),
+          ),
+        );
+      })),
+    ]));
   }
 }
