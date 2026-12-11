@@ -31,7 +31,7 @@ jobs:
             flutter create --platforms=android --project-name focus_app --org com.shokiogawa --no-pub .
             rm -f test/widget_test.dart
           fi
-          python3 scripts/configure_background_audio.py android
+          python3 scripts/configure_background_audio.py android --production-ad-defines "$RUNNER_TEMP/admob.json"
           python3 scripts/generate_preview_audio.py
           flutter pub get
       - run: flutter analyze
@@ -45,7 +45,7 @@ jobs:
           : "${KEY_ALIAS:?Missing ANDROID_KEY_ALIAS}"
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
           python3 scripts/configure_release_signing.py
-      - run: flutter build appbundle --release --build-number "${{ github.run_number }}"
+      - run: flutter build appbundle --release --dart-define-from-file="$RUNNER_TEMP/admob.json" --build-number "${{ github.run_number }}"
       - name: Verify signature
         run: jarsigner -verify build/app/outputs/bundle/release/app-release.aab
       - uses: actions/upload-artifact@v4
