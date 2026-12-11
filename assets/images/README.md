@@ -1,6 +1,6 @@
 # Summer scenery assets
 
-Put the original illustrations in this folder using the following filenames (WebP):
+Keep the portrait illustrations in Git using the following filenames (WebP). The scheduled Drive sync imports audio and video only.
 
 - station.webp
 - rice_fields.webp
