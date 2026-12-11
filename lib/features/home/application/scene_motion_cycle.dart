@@ -16,3 +16,15 @@ class SceneMotionCycle {
     _timer = null;
   }
 }
+
+/// Avoid cropping a landscape clip into a portrait background or vice versa.
+bool canPlaySceneVideo({
+  required double width,
+  required double height,
+  required bool portrait,
+}) {
+  if (!width.isFinite || !height.isFinite || width <= 0 || height <= 0) {
+    return false;
+  }
+  return portrait ? height > width : width > height;
+}

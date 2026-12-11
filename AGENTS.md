@@ -92,10 +92,10 @@ assets/
 - 構成を変更した場合はこのファイルも更新する。既存機能の挙動を変える場合は明示する。
 
 ## 素材同期
-- Google Drive の focus_app_assets/{images,bgm,ambient,videos} から scripts/sync_drive_assets.py で素材を取得し、対応する assets/ 以下へ変換する。
+- 風景画像は assets/images/ の Git 管理を正本とする。scripts/sync_drive_assets.py は Google Drive の focus_app_assets/{bgm,ambient,videos} から音声と動画を取得し、対応する assets/ 以下へ変換する。
 - 認証情報は GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON に保管する。Drive は閲覧権限のみ。未登録の素材を削除しない。
 - Sync Drive assets は毎日03:23 JSTまたは手動実行。dev にのみ変更をコミットする。GITHUB_TOKEN による push は通常の push CI を起動しないため、main 反映前に PR を作成または更新し、対象コミットの全 CI を確認する。
-- ホームでは動画素材がある場合、50秒の静止画表示後に動画を1回再生する。動き設定OFF・素材なし・再生失敗時は静止画を維持する。素材名は画像・BGM・動画で Scene のベース名を共通にする。
+- ホームでは画面の向きと一致する動画素材がある場合、50秒の静止画表示後に動画を1回再生する。画面と動画の向きが異なる場合や、動き設定OFF・素材なし・再生失敗時は静止画を維持する。素材名は画像・BGM・動画で Scene のベース名を共通にする。
 
 - ビルドに同梱する和風BGMの8曲は非公開の `focus_app_assets/private_bgm` に保存する。定期同期の対象に含めず、main の Firebase 配信ビルドでのみ音源のハッシュを検証して同梱する。音源入りの APK・IPA を公開 GitHub の成果物にアップロードしない。
 

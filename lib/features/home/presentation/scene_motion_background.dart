@@ -23,6 +23,7 @@ class _SceneMotionBackgroundState extends State<SceneMotionBackground>
   bool _foreground = true;
   int _generation = 0;
   bool _finishing = false;
+  bool? _portrait;
 
   @override
   void initState() {
@@ -30,6 +31,14 @@ class _SceneMotionBackgroundState extends State<SceneMotionBackground>
     WidgetsBinding.instance.addObserver(this);
     _foreground = WidgetsBinding.instance.lifecycleState == null ||
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final portrait = MediaQuery.orientationOf(context) == Orientation.portrait;
+    if (_portrait == portrait) return;
+    _portrait = portrait;
     _restart();
   }
 
@@ -86,6 +95,15 @@ class _SceneMotionBackgroundState extends State<SceneMotionBackground>
       _player = player;
       await player.initialize();
       if (!_valid(generation)) return;
+      final size = player.value.size;
+      if (!canPlaySceneVideo(
+        width: size.width,
+        height: size.height,
+        portrait: _portrait == true,
+      )) {
+        _release();
+        return;
+      }
       await player.setVolume(0);
       if (!_valid(generation)) return;
       await player.setLooping(false);
