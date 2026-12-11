@@ -35,10 +35,12 @@ fvm flutter run
 
 ## 音源
 
-各シーンの環境音は、そのシーン名の `assets/audio/ambient/*.m4a` に収録しています。秘密基地は焚き火、自習部屋は風、川辺と花火のシーンは川の流れ、そのほかのシーンはひぐらしが環境音の中心です。花火のシーンでは、川の音に打ち上げ音がときどき重なります。風鈴は縁側、夏祭り、二人の勉強会で控えめに鳴ります。シーン専用のBGMがある場合は優先し、未収録のシーンでは共通BGMを再生します。
+各シーンの環境音は、そのシーン名の `assets/audio/ambient/*.m4a` に収録しています。環境音の中心は、駅と夜の自習では風、田んぼと縁側ではひぐらし、川辺と花火では川の流れ、秘密基地では焚き火です。二人の勉強会では夜の虫、夏祭りでは人のざわめきが聞こえます。風鈴は縁側、夜の自習、夏祭りで控えめに鳴ります。花火では川の音に打ち上げ音が重なります。シーン専用のBGMがある場合は優先し、未収録のシーンでは共通BGMを再生します。
 
 - 共通BGM [Dream Culture — Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300046)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）
 - 縁側BGM [Somewhere Sunny (ver 2) — Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100567)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）
 - 焚き火 [Campfire on the Beach — RyanKingArt](https://freesound.org/people/RyanKingArt/sounds/695769/)（[CC0](https://creativecommons.org/publicdomain/zero/1.0/)）
 - ひぐらし [Tanna japonensis v01 — Σ64](https://commons.wikimedia.org/wiki/File:Tanna_japonensis_v01.ogg)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)、抜粋・ミックス）
 - 川 [Babbling brook at Sentinel Dome](https://freesound.org/people/loudernoises/sounds/696686/)、風 [Soft dry leaves in the wind](https://freesound.org/people/micahwgoldstein/sounds/788811/)、風鈴 [Furin japanese wind chime](https://freesound.org/people/ayustat2001/sounds/501168/)、花火 [fireworks](https://freesound.org/people/loganzsound/sounds/774236/)（すべて [CC0](https://creativecommons.org/publicdomain/zero/1.0/)）
+
+- 夜の虫 [cherping summer night crickets — Dashman71](https://freesound.org/people/Dashman71/sounds/477863/)、祭りのざわめき [Crowd Walking on Gravel Towards Temple — timothyd4y](https://freesound.org/people/timothyd4y/sounds/473792/)（いずれも [CC0](https://creativecommons.org/publicdomain/zero/1.0/)）
