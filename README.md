@@ -35,8 +35,12 @@ fvm flutter run
 
 ## 音源
 
-各シーンの環境音は、そのシーン名の `assets/audio/ambient/*.m4a` に収録しています。シーン専用のBGMがある場合は優先し、未収録のシーンでは共通BGMを再生します。
+シーン別のBGM・メイン環境音・サブ環境音と再生仕様は [シーンの音声](docs/features/scene-audio.md) を参照してください。
 
 - 共通BGM [Dream Culture — Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300046)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）
+- 縁側BGM [Somewhere Sunny (ver 2) — Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100567)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）
+- 焚き火 [Campfire on the Beach — RyanKingArt](https://freesound.org/people/RyanKingArt/sounds/695769/)（[CC0](https://creativecommons.org/publicdomain/zero/1.0/)）
 - ひぐらし [Tanna japonensis v01 — Σ64](https://commons.wikimedia.org/wiki/File:Tanna_japonensis_v01.ogg)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)、抜粋・ミックス）
 - 川 [Babbling brook at Sentinel Dome](https://freesound.org/people/loudernoises/sounds/696686/)、風 [Soft dry leaves in the wind](https://freesound.org/people/micahwgoldstein/sounds/788811/)、風鈴 [Furin japanese wind chime](https://freesound.org/people/ayustat2001/sounds/501168/)、花火 [fireworks](https://freesound.org/people/loganzsound/sounds/774236/)（すべて [CC0](https://creativecommons.org/publicdomain/zero/1.0/)）
+
+- 夜の虫 [cherping summer night crickets — Dashman71](https://freesound.org/people/Dashman71/sounds/477863/)、祭りのざわめき [Crowd Walking on Gravel Towards Temple — timothyd4y](https://freesound.org/people/timothyd4y/sounds/473792/)（いずれも [CC0](https://creativecommons.org/publicdomain/zero/1.0/)）

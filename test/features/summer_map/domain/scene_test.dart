@@ -12,6 +12,11 @@ void main() {
       expect(assets, contains(scene.ambientAsset));
     }
     expect(assets, contains('assets/audio/bgm/dream_culture.mp3'));
+    final veranda = scenes.singleWhere(
+      (scene) => scene.imageAsset == 'assets/images/veranda.webp',
+    );
+    expect(veranda.preferredBgmAsset, 'assets/audio/bgm/somewhere_sunny.mp3');
+    expect(assets, contains(veranda.preferredBgmAsset));
   });
 
   test('nine scenes use unique matching image and audio asset names', () {

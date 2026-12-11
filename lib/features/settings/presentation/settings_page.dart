@@ -21,6 +21,8 @@ class SettingsPage extends StatelessWidget {
           child: SelectableText(
             'Dream Culture — Kevin MacLeod\n'
             'https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300046\n\n'
+            'Somewhere Sunny (ver 2) — Kevin MacLeod\n'
+            'https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100567\n\n'
             'Tanna japonensis v01 — Σ64 (excerpted and mixed / 抜粋・ミックス)\n'
             'https://commons.wikimedia.org/wiki/File:Tanna_japonensis_v01.ogg\n\n'
             'CC BY 4.0\nhttps://creativecommons.org/licenses/by/4.0/',

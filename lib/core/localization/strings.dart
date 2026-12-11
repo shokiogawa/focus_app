@@ -91,6 +91,14 @@ const _english = <String, String>{
   "花火・夜の風": "Fireworks and night breeze",
   "前のエリア": "Previous",
   "次のエリア": "Next",
+  "夏の風": "Summer breeze",
+  "ひぐらし・そよ風": "Evening cicadas and a light breeze",
+  "ひぐらし・木の葉・風鈴": "Evening cicadas, rustling leaves, and wind chimes",
+  "焚き火": "Campfire",
+  "風の音・風鈴": "Wind and wind chimes",
+  "夜の虫・風鈴": "Night crickets and wind chimes",
+  "祭りのざわめき・風鈴": "Festival crowd and wind chimes",
+  "川の流れ・花火": "Flowing river and fireworks",
   "現在地": "Current location",
   "マップ": "Map"
 };
