@@ -39,15 +39,24 @@ class FocusRecordsPage extends StatelessWidget {
           ),
         ),
       ),
-      if (dates != null || titleQuery.isNotEmpty || tagQuery.isNotEmpty)
+      if (dates != null || titleQuery.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Text([
             if (dates case final range?)
               '${MaterialLocalizations.of(context).formatShortDate(range.start)} – ${MaterialLocalizations.of(context).formatShortDate(range.end)}',
             if (titleQuery.isNotEmpty) titleQuery,
-            if (tagQuery.isNotEmpty) '#${focusTagLabel(context, tagQuery)}',
           ].join(' · ')),
+        ),
+      if (tagQuery.isNotEmpty)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: InputChip(
+            avatar: Icon(focusTagIcon(tagQuery), size: 18),
+            label: Text(focusTagLabel(context, tagQuery)),
+            onDeleted: () => onFilter(dates, titleQuery, ''),
+            deleteButtonTooltipMessage: bilingual(context, 'タグの絞り込みを解除', 'Clear tag filter'),
+          ),
         ),
       if (breakdown.titles.isEmpty && breakdown.tags.isEmpty)
         Text(bilingual(context, '条件に一致するタイトル・タグ付きの記録はありません。', 'No titled or tagged sessions match.')),
@@ -61,6 +70,8 @@ class FocusRecordsPage extends StatelessWidget {
           title: bilingual(context, 'タグ別', 'By tag'),
           totals: breakdown.tags,
           showTagIcons: true,
+          selectedTag: tagQuery,
+          onTagSelected: (tag) => onFilter(dates, titleQuery, tag == tagQuery ? '' : tag),
           help: bilingual(context, '複数タグの集中時間は各タグに計上されます。', 'A session with several tags counts toward each tag.'),
         ),
       for (final record in history)
@@ -112,12 +123,14 @@ class _FocusHistoryTile extends StatelessWidget {
 }
 
 class _FocusTimeSection extends StatelessWidget {
-  const _FocusTimeSection({required this.title, required this.totals, this.help, this.showTagIcons = false});
+  const _FocusTimeSection({required this.title, required this.totals, this.help, this.showTagIcons = false, this.selectedTag, this.onTagSelected});
 
   final String title;
   final Map<String, int> totals;
   final String? help;
   final bool showTagIcons;
+  final String? selectedTag;
+  final ValueChanged<String>? onTagSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -134,6 +147,8 @@ class _FocusTimeSection extends StatelessWidget {
           for (final entry in entries)
             ListTile(
               dense: true,
+              selected: selectedTag == entry.key,
+              onTap: onTagSelected == null ? null : () => onTagSelected!(entry.key),
               leading: showTagIcons ? Icon(focusTagIcon(entry.key)) : null,
               title: Text(showTagIcons ? focusTagLabel(context, entry.key) : entry.key),
               trailing: Text(_duration(context, entry.value)),

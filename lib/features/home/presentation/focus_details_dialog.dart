@@ -30,14 +30,6 @@ class _FocusDetailsDialogState extends State<FocusDetailsDialog> {
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          TextField(
-            maxLength: 100,
-            onChanged: (value) => _title = value,
-            decoration: InputDecoration(
-              labelText: bilingual(context, 'タイトル（任意）', 'Title (optional)'),
-            ),
-          ),
-          const SizedBox(height: 12),
           Text(bilingual(context, 'タグ（任意）', 'Tags (optional)')),
           FocusTagChips(
             tags: FocusTag.values.map((tag) => tag.id),
@@ -45,6 +37,14 @@ class _FocusDetailsDialogState extends State<FocusDetailsDialog> {
             onToggle: (tag) => setState(() {
               if (!_tags.remove(tag)) _tags.add(tag);
             }),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            maxLength: 100,
+            onChanged: (value) => _title = value,
+            decoration: InputDecoration(
+              labelText: bilingual(context, 'タイトル（任意）', 'Title (optional)'),
+            ),
           ),
         ],
       ),
