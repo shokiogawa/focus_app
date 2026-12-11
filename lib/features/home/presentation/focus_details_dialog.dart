@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/localization/strings.dart';
 import '../../focus_records/data/focus_records_repository.dart';
+import '../../focus_records/domain/focus_tag.dart';
+import '../../focus_records/presentation/focus_tag_chips.dart';
 
 class FocusDetailsDialog extends StatefulWidget {
   const FocusDetailsDialog({super.key});
@@ -12,16 +14,11 @@ class FocusDetailsDialog extends StatefulWidget {
 
 class _FocusDetailsDialogState extends State<FocusDetailsDialog> {
   String _title = '';
-  String _tags = '';
+  final _tags = <String>{};
 
   void _start() {
-    final tags = _tags
-        .split(RegExp(r'[,、，]'))
-        .map((tag) => tag.trim().replaceFirst(RegExp(r'^#+'), '').trim())
-        .where((tag) => tag.isNotEmpty)
-        .toSet();
     Navigator.of(context).pop<FocusDetails>(
-      (title: _title.trim(), tags: List.unmodifiable(tags)),
+      (title: _title.trim(), tags: List.unmodifiable(_tags)),
     );
   }
 
@@ -33,20 +30,20 @@ class _FocusDetailsDialogState extends State<FocusDetailsDialog> {
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          Text(bilingual(context, 'タグ（任意）', 'Tags (optional)')),
+          FocusTagChips(
+            tags: FocusTag.values.map((tag) => tag.id),
+            selected: _tags,
+            onToggle: (tag) => setState(() {
+              if (!_tags.remove(tag)) _tags.add(tag);
+            }),
+          ),
+          const SizedBox(height: 12),
           TextField(
             maxLength: 100,
             onChanged: (value) => _title = value,
             decoration: InputDecoration(
               labelText: bilingual(context, 'タイトル（任意）', 'Title (optional)'),
-            ),
-          ),
-          TextField(
-            maxLength: 120,
-            onChanged: (value) => _tags = value,
-            onSubmitted: (_) => _start(),
-            decoration: InputDecoration(
-              labelText: bilingual(context, 'タグ（任意）', 'Tags (optional)'),
-              helperText: bilingual(context, '複数のタグは読点かカンマで区切る', 'Separate tags with commas'),
             ),
           ),
         ],

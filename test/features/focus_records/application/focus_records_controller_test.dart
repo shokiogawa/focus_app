@@ -66,6 +66,27 @@ void main() {
     expect(state.totalSeconds, 5940);
     expect(state.history.length, 6);
   });
+  test('tag picker matches a preset and its earlier names exactly', () async {
+    final c = await testContainer();
+    final controller = c.read(focusRecordsProvider.notifier);
+    controller.add(60, sessionStart: DateTime(2026, 1, 10, 10),
+        details: (title: 'Past session', tags: ['勉強', 'Study']));
+    controller.add(120, sessionStart: DateTime(2026, 1, 10, 11),
+        details: (title: 'New session', tags: ['focus:study']));
+    controller.add(180, sessionStart: DateTime(2026, 1, 10, 12),
+        details: (title: 'Custom session', tags: ['Study group']));
+
+    final range = (start: DateTime(2026, 1, 10), end: DateTime(2026, 1, 10));
+    controller.filterAnalysis(range, '', 'focus:study');
+    final state = c.read(focusRecordsProvider);
+    expect(state.breakdown.tags, {'focus:study': 180});
+    expect(state.breakdown.titles.keys, unorderedEquals(['Past session', 'New session']));
+    expect(state.tagOptions.where((tag) => tag == 'focus:study'), hasLength(1));
+    expect(state.tagOptions, contains('Study group'));
+
+    controller.filterAnalysis(range, '', 'Study group');
+    expect(c.read(focusRecordsProvider).breakdown.tags, {'Study group': 180});
+  });
   test('history shows at most 20 entries without losing total', () async {
     final c = await testContainer({'records': List.generate(21, (i) => '2026-01-01T00:00:00|60')});
     final s = c.read(focusRecordsProvider);

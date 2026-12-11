@@ -95,7 +95,7 @@ void main() {
     final records = c.read(focusRecordsProvider);
     expect(records.sceneSeconds, {2: 60});
     expect(records.history.single.details?.title, '数学 | 復習');
-    expect(records.history.single.details?.tags, ['勉強', '数学']);
+    expect(records.history.single.details?.tags, ['focus:study', '数学']);
   });
   test('restored running timer uses deadline rather than tick count', () async {
     final c = await testContainer();

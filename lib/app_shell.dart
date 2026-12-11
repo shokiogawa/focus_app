@@ -88,7 +88,7 @@ class SummerHome extends ConsumerWidget {
             }, purchase: (i) => purchase(context, ref, i), complete: ref.watch(purchaseProvider.select((s) => s.complete))));
           case 2:
             final records = ref.watch(focusRecordsProvider);
-            return SafeArea(child: FocusRecordsPage(period: records.period, onPeriod: ref.read(focusRecordsProvider.notifier).selectPeriod, totalLabel: records.totalLabel, periodLabel: records.periodLabel, count: records.count, history: records.history, breakdown: records.breakdown, dates: records.dates, titleQuery: records.titleQuery, tagQuery: records.tagQuery, onFilter: ref.read(focusRecordsProvider.notifier).filterAnalysis, complete: ref.watch(purchaseProvider.select((s) => s.complete))));
+            return SafeArea(child: FocusRecordsPage(period: records.period, onPeriod: ref.read(focusRecordsProvider.notifier).selectPeriod, totalLabel: records.totalLabel, periodLabel: records.periodLabel, count: records.count, history: records.history, breakdown: records.breakdown, dates: records.dates, titleQuery: records.titleQuery, tagQuery: records.tagQuery, tagOptions: records.tagOptions, onFilter: ref.read(focusRecordsProvider.notifier).filterAnalysis, complete: ref.watch(purchaseProvider.select((s) => s.complete))));
           default:
             final purchases = ref.watch(purchaseProvider);
             return SafeArea(child: SettingsPage(soundControls: const _SoundControls(), ownedCount: purchases.owned.length, complete: purchases.complete));

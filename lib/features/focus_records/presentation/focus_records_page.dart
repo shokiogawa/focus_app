@@ -3,9 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../shared/widgets/ad_placeholder.dart';
 import '../application/focus_records_controller.dart';
 import '../data/focus_records_repository.dart';
+import 'focus_tag_chips.dart';
 
 class FocusRecordsPage extends StatelessWidget {
-  const FocusRecordsPage({super.key,required this.period,required this.onPeriod,required this.totalLabel,required this.periodLabel,required this.count,required this.history,required this.breakdown,required this.dates,required this.titleQuery,required this.tagQuery,required this.onFilter,required this.complete});
+  const FocusRecordsPage({super.key,required this.period,required this.onPeriod,required this.totalLabel,required this.periodLabel,required this.count,required this.history,required this.breakdown,required this.dates,required this.titleQuery,required this.tagQuery,required this.tagOptions,required this.onFilter,required this.complete});
   final int period, count;
   final ValueChanged<int> onPeriod;
   final String totalLabel, periodLabel;
@@ -13,6 +14,7 @@ class FocusRecordsPage extends StatelessWidget {
   final FocusTimeBreakdown breakdown;
   final DateTimeRangeFilter? dates;
   final String titleQuery, tagQuery;
+  final List<String> tagOptions;
   final void Function(DateTimeRangeFilter?, String, String) onFilter;
   final bool complete;
   @override
@@ -32,20 +34,29 @@ class FocusRecordsPage extends StatelessWidget {
           onPressed: () => showDialog<void>(
             context: context,
             builder: (_) => _AnalysisFilters(
-              dates: dates, title: titleQuery, tag: tagQuery, onApply: onFilter,
+              dates: dates, title: titleQuery, tag: tagQuery, tagOptions: tagOptions, onApply: onFilter,
             ),
           ),
         ),
       ),
-      if (dates != null || titleQuery.isNotEmpty || tagQuery.isNotEmpty)
+      if (dates != null || titleQuery.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Text([
             if (dates case final range?)
               '${MaterialLocalizations.of(context).formatShortDate(range.start)} – ${MaterialLocalizations.of(context).formatShortDate(range.end)}',
             if (titleQuery.isNotEmpty) titleQuery,
-            if (tagQuery.isNotEmpty) '#$tagQuery',
           ].join(' · ')),
+        ),
+      if (tagQuery.isNotEmpty)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: InputChip(
+            avatar: Icon(focusTagIcon(tagQuery), size: 18),
+            label: Text(focusTagLabel(context, tagQuery)),
+            onDeleted: () => onFilter(dates, titleQuery, ''),
+            deleteButtonTooltipMessage: bilingual(context, 'タグの絞り込みを解除', 'Clear tag filter'),
+          ),
         ),
       if (breakdown.titles.isEmpty && breakdown.tags.isEmpty)
         Text(bilingual(context, '条件に一致するタイトル・タグ付きの記録はありません。', 'No titled or tagged sessions match.')),
@@ -58,6 +69,9 @@ class FocusRecordsPage extends StatelessWidget {
         _FocusTimeSection(
           title: bilingual(context, 'タグ別', 'By tag'),
           totals: breakdown.tags,
+          showTagIcons: true,
+          selectedTag: tagQuery,
+          onTagSelected: (tag) => onFilter(dates, titleQuery, tag == tagQuery ? '' : tag),
           help: bilingual(context, '複数タグの集中時間は各タグに計上されます。', 'A session with several tags counts toward each tag.'),
         ),
       for (final record in history)
@@ -82,21 +96,41 @@ class _FocusHistoryTile extends StatelessWidget {
     return ListTile(
       leading: const Icon(Icons.history),
       title: Text(title.isEmpty ? duration : title),
-      subtitle: Text([
-        record.date,
-        if (title.isNotEmpty) duration,
-        if (tags.isNotEmpty) tags.map((tag) => '#$tag').join('  '),
-      ].join(' · ')),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text([record.date, if (title.isNotEmpty) duration].join(' · ')),
+          if (tags.isNotEmpty)
+            Wrap(
+              spacing: 12,
+              runSpacing: 4,
+              children: [
+                for (final tag in tags)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(focusTagIcon(tag), size: 14),
+                      const SizedBox(width: 4),
+                      Flexible(child: Text(focusTagLabel(context, tag))),
+                    ],
+                  ),
+              ],
+            ),
+        ],
+      ),
     );
   }
 }
 
 class _FocusTimeSection extends StatelessWidget {
-  const _FocusTimeSection({required this.title, required this.totals, this.help});
+  const _FocusTimeSection({required this.title, required this.totals, this.help, this.showTagIcons = false, this.selectedTag, this.onTagSelected});
 
   final String title;
   final Map<String, int> totals;
   final String? help;
+  final bool showTagIcons;
+  final String? selectedTag;
+  final ValueChanged<String>? onTagSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -113,7 +147,10 @@ class _FocusTimeSection extends StatelessWidget {
           for (final entry in entries)
             ListTile(
               dense: true,
-              title: Text(entry.key),
+              selected: selectedTag == entry.key,
+              onTap: onTagSelected == null ? null : () => onTagSelected!(entry.key),
+              leading: showTagIcons ? Icon(focusTagIcon(entry.key)) : null,
+              title: Text(showTagIcons ? focusTagLabel(context, entry.key) : entry.key),
               trailing: Text(_duration(context, entry.value)),
             ),
         ],
@@ -131,10 +168,11 @@ class _FocusTimeSection extends StatelessWidget {
 
 class _AnalysisFilters extends StatefulWidget {
   const _AnalysisFilters({
-    required this.dates, required this.title, required this.tag, required this.onApply,
+    required this.dates, required this.title, required this.tag, required this.tagOptions, required this.onApply,
   });
   final DateTimeRangeFilter? dates;
   final String title, tag;
+  final List<String> tagOptions;
   final void Function(DateTimeRangeFilter?, String, String) onApply;
 
   @override
@@ -180,10 +218,12 @@ class _AnalysisFiltersState extends State<_AnalysisFilters> {
             onChanged: (value) => _title = value,
             decoration: InputDecoration(labelText: bilingual(context, 'タイトルで検索', 'Search titles')),
           ),
-          TextFormField(
-            initialValue: _tag,
-            onChanged: (value) => _tag = value,
-            decoration: InputDecoration(labelText: bilingual(context, 'タグで検索', 'Search tags')),
+          const SizedBox(height: 12),
+          Text(bilingual(context, 'タグで絞り込む', 'Filter by tag')),
+          FocusTagChips(
+            tags: widget.tagOptions,
+            selected: {_tag},
+            onToggle: (tag) => setState(() => _tag = _tag == tag ? '' : tag),
           ),
         ],
       ),
