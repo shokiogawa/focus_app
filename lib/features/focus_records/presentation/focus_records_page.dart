@@ -6,12 +6,13 @@ import '../data/focus_records_repository.dart';
 import 'focus_tag_chips.dart';
 
 class FocusRecordsPage extends StatelessWidget {
-  const FocusRecordsPage({super.key,required this.period,required this.onPeriod,required this.totalLabel,required this.periodLabel,required this.count,required this.history,required this.breakdown,required this.dates,required this.titleQuery,required this.tagQuery,required this.tagOptions,required this.onFilter,required this.complete});
+  const FocusRecordsPage({super.key,required this.period,required this.onPeriod,required this.totalLabel,required this.periodLabel,required this.count,required this.history,required this.breakdown,required this.dailyTotals,required this.dates,required this.titleQuery,required this.tagQuery,required this.tagOptions,required this.onFilter,required this.complete});
   final int period, count;
   final ValueChanged<int> onPeriod;
   final String totalLabel, periodLabel;
   final List<FocusHistoryItem> history;
   final FocusTimeBreakdown breakdown;
+  final Map<DateTime, int> dailyTotals;
   final DateTimeRangeFilter? dates;
   final String titleQuery, tagQuery;
   final List<String> tagOptions;
@@ -58,6 +59,7 @@ class FocusRecordsPage extends StatelessWidget {
             deleteButtonTooltipMessage: bilingual(context, 'タグの絞り込みを解除', 'Clear tag filter'),
           ),
         ),
+      _DailyFocusChart(totals: dailyTotals),
       if (breakdown.titles.isEmpty && breakdown.tags.isEmpty)
         Text(bilingual(context, '条件に一致するタイトル・タグ付きの記録はありません。', 'No titled or tagged sessions match.')),
       if (breakdown.titles.isNotEmpty)
@@ -80,6 +82,106 @@ class FocusRecordsPage extends StatelessWidget {
     ]);
   }
 
+}
+
+class _DailyFocusChart extends StatelessWidget {
+  const _DailyFocusChart({required this.totals});
+
+  final Map<DateTime, int> totals;
+
+  @override
+  Widget build(BuildContext context) {
+    final days = totals.entries.toList(growable: false);
+    final maxSeconds = days.fold(0, (max, day) => day.value > max ? day.value : max);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    const plotHeight = 104.0;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              bilingual(context, '日付別の集中時間', 'Focus time by date'),
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: plotHeight + 64,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final visible = days.length < 7 ? days.length : 7;
+                  final barWidth = (constraints.maxWidth /
+                          (visible == 0 ? 1 : visible))
+                      .clamp(42.0, 88.0)
+                      .toDouble();
+                  return ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    itemExtent: barWidth,
+                    itemCount: days.length,
+                    itemBuilder: (context, index) {
+                      final entry = days[index];
+                      final day = entry.key;
+                      final seconds = entry.value;
+                      final date = '${day.month}/${day.day}';
+                      final hours = seconds ~/ 3600;
+                      final minutes = seconds % 3600 ~/ 60;
+                      final amount = hours > 0
+                          ? '${hours}h ${minutes}m'
+                          : seconds > 0 && seconds < 60
+                              ? bilingual(context, '${seconds}秒', '${seconds}s')
+                              : bilingual(context, '${minutes}分', '${minutes}m');
+                      final height = maxSeconds == 0
+                          ? 0.0
+                          : plotHeight * (seconds / maxSeconds);
+                      return Tooltip(
+                        message: '${MaterialLocalizations.of(context).formatCompactDate(day)}: $amount',
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 3),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              SizedBox(
+                                height: 24,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(amount, style: theme.textTheme.bodySmall),
+                                ),
+                              ),
+                              SizedBox(
+                                height: height,
+                                width: 20,
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: colors.primary,
+                                    borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                                  ),
+                                ),
+                              ),
+                              Divider(height: 1, color: colors.outlineVariant),
+                              const SizedBox(height: 4),
+                              SizedBox(
+                                height: 24,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(date, style: theme.textTheme.labelSmall),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _FocusHistoryTile extends StatelessWidget {
