@@ -5,7 +5,7 @@ import '../domain/focus_tag.dart';
 
 typedef DateTimeRangeFilter = ({DateTime start, DateTime end});
 
-typedef FocusRecordsState = ({int period, int totalSeconds, Map<int, int> sceneSeconds, int count, String totalLabel, String periodLabel, List<FocusHistoryItem> history, FocusTimeBreakdown breakdown, DateTimeRangeFilter? dates, String titleQuery, String tagQuery, List<String> tagOptions});
+typedef FocusRecordsState = ({int period, int totalSeconds, Map<int, int> sceneSeconds, int count, String totalLabel, String periodLabel, List<FocusHistoryItem> history, FocusTimeBreakdown breakdown, Map<DateTime, int> dailyTotals, DateTimeRangeFilter? dates, String titleQuery, String tagQuery, List<String> tagOptions});
 final focusRecordsRepositoryProvider = Provider<FocusRecordsRepository>((ref) => FocusRecordsRepository(ref.watch(preferencesProvider)));
 final focusRecordsProvider = NotifierProvider<FocusRecordsController, FocusRecordsState>(FocusRecordsController.new);
 
@@ -20,7 +20,7 @@ class FocusRecordsController extends Notifier<FocusRecordsState> {
   FocusRecordsState _snapshot(FocusRecordsRepository repository, int period) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final start = [today, today.subtract(Duration(days: today.weekday - 1)), DateTime(now.year, now.month)][period];
+    final start = [today, DateTime(now.year, now.month, now.day - now.weekday + 1), DateTime(now.year, now.month)][period];
     final total = repository.secondsSince(null);
     return (period: period, totalSeconds: total, sceneSeconds: repository.sceneSeconds, count: repository.records.length,
       totalLabel: repository.fmt(total), periodLabel: repository.fmt(repository.secondsSince(start)),
@@ -28,6 +28,12 @@ class FocusRecordsController extends Notifier<FocusRecordsState> {
       breakdown: repository.breakdownSince(
         _dates?.start ?? start,
         endExclusive: _dates == null ? null : DateTime(_dates!.end.year, _dates!.end.month, _dates!.end.day + 1),
+        titleQuery: _titleQuery,
+        tagQuery: _tagQuery,
+      ),
+      dailyTotals: repository.dailyTotals(
+        _dates?.start ?? start,
+        _dates?.end ?? today,
         titleQuery: _titleQuery,
         tagQuery: _tagQuery,
       ),
