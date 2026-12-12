@@ -1,0 +1,69 @@
+name: iOS App Store preflight
+on:
+  workflow_dispatch:
+  push:
+    branches: ['ios-release-candidate/**']
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      IOS_BUNDLE_ID: ${{ vars.IOS_BUNDLE_ID || 'com.shokiogawa.focusapp' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check SDK
+        run: |
+          set -eu
+          xcodebuild -version
+          sdk="$(xcrun --sdk iphoneos --show-sdk-version)"
+          test "${sdk%%.*}" -ge 26
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: .fvmrc
+          channel: stable
+          cache: true
+      - name: Fetch and verify approved BGM
+        uses: ./.github/actions/private-bgm
+        env:
+          GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON }}
+      - name: Prepare platform
+        run: |
+          if [ ! -f ios/Runner.xcodeproj/project.pbxproj ]; then
+            flutter create --platforms=ios --project-name focus_app --org "${IOS_BUNDLE_ID%.*}" --no-pub .
+            rm -f test/widget_test.dart
+          fi
+          python3 - <<'PY'
+          import os, pathlib, re
+          p = pathlib.Path('ios/Runner.xcodeproj/project.pbxproj')
+          s, n = re.subn(r'(PRODUCT_BUNDLE_IDENTIFIER\s*=\s*)([^;]+)(;)', lambda m: m[1] + os.environ['IOS_BUNDLE_ID'] + ('.RunnerTests' if 'RunnerTests' in m[2] else '') + m[3], p.read_text())
+          assert n > 0, 'Expected bundle identifiers'
+          p.write_text(s)
+          PY
+          python3 scripts/configure_background_audio.py ios
+          flutter pub get
+          python3 scripts/generate_launcher_icons.py ios
+      - name: Compile unsigned App Store candidate
+        run: flutter build ios --release --no-codesign --build-number "$GITHUB_RUN_NUMBER"
+      - name: Verify approved BGM inside the app
+        run: |
+          python3 - <<'PY'
+          import ast
+          import hashlib
+          from pathlib import Path
+
+          manifest = ast.parse(Path('scripts/fetch_private_bgm.py').read_text())
+          tracks = next(ast.literal_eval(node.value) for node in manifest.body
+                        if isinstance(node, ast.Assign) and any(
+                            isinstance(target, ast.Name) and target.id == 'TRACKS'
+                            for target in node.targets))
+          if not tracks:
+              raise SystemExit('Approved BGM manifest is empty')
+          assets = Path('build/ios/iphoneos/Runner.app/Frameworks/App.framework/flutter_assets')
+          for name, (_, size, digest) in tracks.items():
+              data = (assets / 'assets/audio/bgm' / name).read_bytes()
+              if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
+                  raise SystemExit(f'App BGM mismatch: {name}')
+          print(f'Verified {len(tracks)} approved BGM files inside the iOS build')
+          PY
