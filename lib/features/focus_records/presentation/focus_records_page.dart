@@ -139,6 +139,9 @@ class _FocusTimeSection extends StatelessWidget {
         final byDuration = b.value.compareTo(a.value);
         return byDuration == 0 ? a.key.compareTo(b.key) : byDuration;
       });
+    final maxSeconds = entries.isEmpty ? 0 : entries.first.value;
+    final colors = Theme.of(context).colorScheme;
+
     return Card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -151,6 +154,22 @@ class _FocusTimeSection extends StatelessWidget {
               onTap: onTagSelected == null ? null : () => onTagSelected!(entry.key),
               leading: showTagIcons ? Icon(focusTagIcon(entry.key)) : null,
               title: Text(showTagIcons ? focusTagLabel(context, entry.key) : entry.key),
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 6, bottom: 4),
+                child: ExcludeSemantics(
+                  child: LinearProgressIndicator(
+                    value: maxSeconds > 0
+                        ? (entry.value / maxSeconds).clamp(0.0, 1.0).toDouble()
+                        : 0,
+                    minHeight: 8,
+                    trackGap: 0,
+                    stopIndicatorRadius: 0,
+                    borderRadius: BorderRadius.circular(4),
+                    backgroundColor: colors.surfaceContainerHighest,
+                    color: colors.primary,
+                  ),
+                ),
+              ),
               trailing: Text(_duration(context, entry.value)),
             ),
         ],
