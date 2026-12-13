@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'core/localization/strings.dart';
+import 'core/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'features/home/presentation/home_page.dart';
@@ -94,7 +95,7 @@ class SummerHome extends ConsumerWidget {
             return SafeArea(child: SettingsPage(soundControls: const _SoundControls(), ownedCount: purchases.owned.length, complete: purchases.complete));
         }
       }),
-      bottomNavigationBar: immersive ? null : NavigationBar(backgroundColor: home ? const Color(0xe6141917) : null, selectedIndex: page, onDestinationSelected: ref.read(navigationProvider.notifier).select, destinations: [
+      bottomNavigationBar: immersive ? null : NavigationBar(backgroundColor: home ? AppTheme.background.withValues(alpha: 0.91) : null, selectedIndex: page, onDestinationSelected: ref.read(navigationProvider.notifier).select, destinations: [
         NavigationDestination(icon: const Icon(Icons.home_outlined), label: tr(context, 'ホーム')),
         NavigationDestination(icon: const Icon(Icons.map_outlined), label: tr(context, '夏めぐり')),
         NavigationDestination(icon: const Icon(Icons.bar_chart), label: tr(context, '記録')),
