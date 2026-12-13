@@ -1,0 +1,42 @@
+name: Capture current natumori screens
+on:
+  push:
+    branches: [preview/current-natumori-screens-20261213]
+permissions:
+  contents: read
+concurrency:
+  group: current-natumori-screens
+  cancel-in-progress: true
+jobs:
+  capture:
+    runs-on: macos-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iphone]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: .fvmrc
+          channel: stable
+          cache: true
+      - name: Build simulator app
+        run: |
+          flutter create --platforms=ios --project-name focus_app --org com.shokiogawa --no-pub .
+          python3 scripts/configure_background_audio.py ios
+          python3 scripts/generate_preview_audio.py
+          python3 scripts/prepare_app_store_capture.py
+          flutter pub get
+          python3 scripts/generate_launcher_icons.py ios
+          flutter build ios --simulator --debug
+      - name: Capture native iPhone and iPad screens
+        run: bash scripts/capture_app_store_screens.sh "${{ matrix.device }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: natumori-current-${{ matrix.device }}
+          path: app-store-preview/
+          if-no-files-found: error
+          retention-days: 3
