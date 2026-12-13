@@ -19,12 +19,16 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
       - uses: subosito/flutter-action@v2
         with:
           flutter-version-file: .fvmrc
           channel: stable
           cache: true
+      - name: Fetch and verify approved BGM
+        uses: ./.github/actions/private-bgm
+        env:
+          GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON }}
       - name: Prepare Android
         run: |
           if [ ! -f android/app/build.gradle.kts ] && [ ! -f android/app/build.gradle ]; then
@@ -48,10 +52,33 @@ jobs:
           python3 scripts/configure_release_signing.py
       - run: flutter build appbundle --release --build-number "${{ github.run_number }}"
       - name: Verify signature
-        run: jarsigner -verify build/app/outputs/bundle/release/app-release.aab
-      - uses: actions/upload-artifact@v4
-        with:
-          name: signed-android-aab
-          path: build/app/outputs/bundle/release/app-release.aab
+        run: |
+          set -euo pipefail
+          LC_ALL=C jarsigner -verify build/app/outputs/bundle/release/app-release.aab | tee "$RUNNER_TEMP/aab-signature.txt"
+          grep -Fxq 'jar verified.' "$RUNNER_TEMP/aab-signature.txt"
+      - name: Verify BGM in signed bundle (do not publish private assets as an artifact)
+        run: |
+          python3 - <<'PY'
+          import ast
+          import hashlib
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          manifest = ast.parse(Path('scripts/fetch_private_bgm.py').read_text())
+          tracks = next(ast.literal_eval(node.value) for node in manifest.body
+                        if isinstance(node, ast.Assign) and any(
+                            isinstance(target, ast.Name) and target.id == 'TRACKS'
+                            for target in node.targets))
+          if not tracks:
+              raise SystemExit('Approved BGM manifest is empty')
+          path = 'build/app/outputs/bundle/release/app-release.aab'
+          with ZipFile(path) as aab:
+              for name, (_, size, digest) in tracks.items():
+                  entry = f'base/assets/flutter_assets/assets/audio/bgm/{name}'
+                  data = aab.read(entry)
+                  if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
+                      raise SystemExit(f'Bundle BGM mismatch: {name}')
+          print(f'Verified {len(tracks)} approved BGM files in the signed AAB')
+          PY
       - if: always()
         run: rm -f "$RUNNER_TEMP/upload.jks"
