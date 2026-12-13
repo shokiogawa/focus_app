@@ -1,5 +1,3 @@
-import 'dart:ui' show FontFeature;
-
 import '../../../core/theme/app_theme.dart';
 import '../../focus_records/data/focus_records_repository.dart';
 import 'focus_details_dialog.dart';
