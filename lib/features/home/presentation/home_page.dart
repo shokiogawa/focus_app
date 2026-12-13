@@ -1,3 +1,6 @@
+import 'dart:ui' show FontFeature;
+
+import '../../../core/theme/app_theme.dart';
 import '../../focus_records/data/focus_records_repository.dart';
 import 'focus_details_dialog.dart';
 import '../../../core/localization/strings.dart';
@@ -50,25 +53,54 @@ class HomePage extends StatelessWidget {
     final previous = before.isEmpty ? null : before.last;
     final next = after.isEmpty ? (scene + 1 < scenes.length ? scene + 1 : null) : after.first;
     Widget destination(int? index, bool back) {
-      return Expanded(child: TextButton(
-        onPressed: index != null && unlocked.contains(index) && !running ? () => onChoose(index) : null,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(back ? Icons.chevron_left : Icons.chevron_right),
-          Text(tr(context, back ? '前のエリア' : '次のエリア')),
-          if (index != null) Text(tr(context, scenes[index].location), textAlign: TextAlign.center, maxLines: 2),
-          if (index != null && !unlocked.contains(index)) const Icon(Icons.lock_outline, size: 14),
-        ]),
-      ));
+      final label = back ? '前のエリア' : '次のエリア';
+      final place = index == null ? '' : tr(context, scenes[index].location);
+      return IconButton(
+        tooltip: [tr(context, label), if (place.isNotEmpty) place].join(' · '),
+        onPressed: index != null && unlocked.contains(index) && !running
+            ? () => onChoose(index)
+            : null,
+        icon: Icon(back ? Icons.chevron_left : Icons.chevron_right),
+      );
     }
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      Text('${tr(context, '現在地')} · ${scene + 1} / ${scenes.length} · ${tr(context, scenes[scene].location)}', textAlign: TextAlign.center),
-      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        for (var i = 0; i < scenes.length; i++) Padding(padding: const EdgeInsets.all(3), child: Icon(
-          i == scene ? Icons.radio_button_checked : completed.contains(i) ? Icons.check_circle : Icons.circle_outlined,
-          size: 14, color: i == scene ? Theme.of(context).colorScheme.primary : completed.contains(i) ? Colors.lightGreen : Colors.white54)),
-      ]),
-      Row(children: [destination(previous, true), IconButton(tooltip: tr(context, 'マップ'), onPressed: onMap, icon: const Icon(Icons.map_outlined)), destination(next, false)]),
-    ]);
+
+    return Row(
+      children: [
+        destination(previous, true),
+        Expanded(
+          child: Column(
+            children: [
+              Text(
+                '${tr(context, '現在地')} · ${scene + 1} / ${scenes.length} · ${tr(context, scenes[scene].location)}',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.labelMedium,
+              ),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 5,
+                children: [
+                  for (var i = 0; i < scenes.length; i++)
+                    Icon(
+                      i == scene
+                          ? Icons.radio_button_checked
+                          : completed.contains(i)
+                              ? Icons.check_circle
+                              : Icons.circle_outlined,
+                      size: 12,
+                      color: i == scene
+                          ? AppTheme.accent
+                          : completed.contains(i)
+                              ? AppTheme.sunrise
+                              : AppTheme.muted,
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        destination(next, false),
+      ],
+    );
   }
 
   Future<void> _handleTimer(BuildContext context) async {
@@ -87,7 +119,7 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final artwork = SceneMotionBackground(scene: scenes[scene], enabled: motion);
     if (immersive) {
-      return ColoredBox(color: const Color(0xff141917), child: Stack(fit: StackFit.expand, children: [
+      return ColoredBox(color: AppTheme.background, child: Stack(fit: StackFit.expand, children: [
         artwork,
         SafeArea(child: Align(alignment: Alignment.topRight, child: IconButton(
           tooltip: tr(context, '操作を表示'), onPressed: onImmersive,
@@ -95,12 +127,12 @@ class HomePage extends StatelessWidget {
         ))),
       ]));
     }
-    return ColoredBox(color: const Color(0xff141917), child: Stack(fit: StackFit.expand, children: [
+    return ColoredBox(color: AppTheme.background, child: Stack(fit: StackFit.expand, children: [
       artwork,
       const IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(
         gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-          colors: [Color(0xb3000000), Color(0x00000000), Color(0x00000000), Color(0xd9000000), Color(0xf2000000)],
-          stops: [0, .23, .44, .79, 1]),
+          colors: [Color(0xaa0b1728), Color(0x000b1728), Color(0x000b1728), Color(0xbf0b1728), AppTheme.background],
+          stops: [0, .22, .43, .82, 1]),
       ))),
       SafeArea(child: LayoutBuilder(builder: (context, constraints) {
         return SingleChildScrollView(
@@ -109,8 +141,8 @@ class HomePage extends StatelessWidget {
             child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               Padding(padding: const EdgeInsets.fromLTRB(16, 8, 8, 0), child: Row(children: [
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(tr(context, scenes[scene].title), style: Theme.of(context).textTheme.titleLarge),
-                  Text(tr(context, scenes[scene].location), style: Theme.of(context).textTheme.bodySmall),
+                  Text(tr(context, scenes[scene].location), style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppTheme.accent)),
+                  Text(tr(context, scenes[scene].title), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
                 ])),
                 IconButton(tooltip: tr(context, 'マップ'), onPressed: onMap, icon: const Icon(Icons.map_outlined)),
                 IconButton(tooltip: tr(context, '没入モード'), onPressed: onImmersive, icon: const Icon(Icons.fullscreen)),
@@ -118,18 +150,24 @@ class HomePage extends StatelessWidget {
               const SizedBox(height: 72),
               Column(mainAxisSize: MainAxisSize.min, children: [
                 Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: _journey(context)),
-          Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 12), child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 12), child: Card(
+            color: AppTheme.background.withValues(alpha: 0.94),
+            child: Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 12), child: Column(mainAxisSize: MainAxisSize.min, children: [
+            DecoratedBox(decoration: BoxDecoration(
+              color: AppTheme.selection,
+              borderRadius: BorderRadius.circular(12),
+            ), child: Row(children: [
               IconButton(onPressed: bgmStatus == BgmStatus.unavailable ? null : onPlay, icon: Icon(playing ? Icons.pause : Icons.play_arrow)),
-              Flexible(child: Text(tr(context, scenes[scene].sound), textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall)),
+              Expanded(child: Text(tr(context, scenes[scene].sound), style: Theme.of(context).textTheme.bodyMedium)),
               IconButton(tooltip: tr(context, 'サウンド設定'), icon: const Icon(Icons.tune), onPressed: () => showModalBottomSheet<void>(
                 context: context, builder: (_) => SafeArea(child: Padding(padding: const EdgeInsets.all(20), child: SingleChildScrollView(child: soundControls))),
               )),
-            ]),
+            ])),
+            const SizedBox(height: 10),
             if (bgmStatus == BgmStatus.error || bgmStatus == BgmStatus.unavailable)
               Text(tr(context, bgmStatus == BgmStatus.error ? 'BGM 再生エラー' : 'BGM 素材準備中'), style: Theme.of(context).textTheme.bodySmall),
             Text(resting ? bilingual(context, '休憩タイマー', 'Break timer') : tr(context, '集中タイマー')),
-            Text(clock, style: Theme.of(context).textTheme.displayMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w300)),
+            Text(clock, style: Theme.of(context).textTheme.displayMedium?.copyWith(color: AppTheme.text, fontWeight: FontWeight.w600, fontFeatures: const [FontFeature.tabularFigures()])),
             if (!running && !resting) Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 4, children: [
               TextButton(onPressed: () => onPomodoro(!pomodoro), child: Text(bilingual(context, pomodoro ? 'ポモドーロ ON' : 'ポモドーロ OFF', pomodoro ? 'Pomodoro ON' : 'Pomodoro OFF'))),
               TextButton(onPressed: () => _durationDialog(context, false), child: Text(bilingual(context, '集中 $minutes分', 'Focus $minutes min'))),
@@ -142,7 +180,7 @@ class HomePage extends StatelessWidget {
               ],
               Expanded(child: FilledButton(onPressed: () => _handleTimer(context), child: Text(resting ? (running ? bilingual(context, '休憩を終了', 'End break') : bilingual(context, '休憩を始める', 'Start break')) : running ? tr(context, '集中を終了') : tr(context, '集中を始める')))),
             ]),
-          ])),
+          ])))),
               ]),
             ]),
           ),

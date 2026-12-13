@@ -1,4 +1,5 @@
 import '../../../core/localization/strings.dart';
+import '../../../core/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../shared/widgets/ad_placeholder.dart';
 import '../application/focus_records_controller.dart';
@@ -22,10 +23,43 @@ class FocusRecordsPage extends StatelessWidget {
   Widget build(BuildContext context){
     return ListView(padding:const EdgeInsets.all(20),children:[
       Text(tr(context, '集中記録'),style:Theme.of(context).textTheme.headlineMedium),
-      Card(child:Padding(padding:const EdgeInsets.all(20),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(tr(context, '累計集中時間')),Text(bilingual(context, totalLabel, totalLabel.replaceAll('時間', ' h ').replaceAll('分', ' min')),style:Theme.of(context).textTheme.headlineMedium),Text(bilingual(context, '累計 $count 回', '$count sessions'))]))),
-      SegmentedButton<int>(segments:[ButtonSegment(value:0,label:Text(tr(context, '日間'))),ButtonSegment(value:1,label:Text(tr(context, '週間'))),ButtonSegment(value:2,label:Text(tr(context, '月間')))],selected:{period},onSelectionChanged:(s)=>onPeriod(s.first)),
-      const SizedBox(height:20),Text(bilingual(context, periodLabel, periodLabel.replaceAll('時間', ' h ').replaceAll('分', ' min')),style:Theme.of(context).textTheme.headlineSmall),
-      const SizedBox(height:12),
+      const SizedBox(height: 8),
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(switch (period) {
+                0 => bilingual(context, '今日の集中時間', 'Focus today'),
+                2 => bilingual(context, '今月の集中時間', 'Focus this month'),
+                _ => bilingual(context, '今週の集中時間', 'Focus this week'),
+              }),
+              Text(
+                bilingual(context, periodLabel, periodLabel.replaceAll('時間', ' h ').replaceAll('分', ' min')),
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                bilingual(context, '累計 $totalLabel · $count 回',
+                    'All time: ${totalLabel.replaceAll('時間', ' h ').replaceAll('分', ' min')} · $count sessions'),
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(color: AppTheme.muted),
+              ),
+            ],
+          ),
+        ),
+      ),
+      const SizedBox(height: 10),
+      SegmentedButton<int>(
+        segments: [
+          ButtonSegment(value: 0, label: Text(tr(context, '日間'))),
+          ButtonSegment(value: 1, label: Text(tr(context, '週間'))),
+          ButtonSegment(value: 2, label: Text(tr(context, '月間'))),
+        ],
+        selected: {period},
+        onSelectionChanged: (selection) => onPeriod(selection.first),
+      ),
+      const SizedBox(height: 8),
       ListTile(
         contentPadding: EdgeInsets.zero,
         title: Text(bilingual(context, '集中時間の分析', 'Focus time analysis')),
@@ -92,6 +126,8 @@ class _DailyFocusChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final days = totals.entries.toList(growable: false);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
     final maxSeconds = days.fold(0, (max, day) => day.value > max ? day.value : max);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
@@ -106,6 +142,13 @@ class _DailyFocusChart extends StatelessWidget {
               bilingual(context, '日付別の集中時間', 'Focus time by date'),
               style: theme.textTheme.titleMedium,
             ),
+            if (totals.containsKey(today)) ...[
+              const SizedBox(height: 6),
+              Text(
+                bilingual(context, '今日 · ${_dailyDuration(context, totals[today]!)}', 'Today · ${_dailyDuration(context, totals[today]!)}'),
+                style: theme.textTheme.labelMedium?.copyWith(color: AppTheme.sunrise),
+              ),
+            ],
             const SizedBox(height: 8),
             SizedBox(
               height: plotHeight + 64,
@@ -125,13 +168,9 @@ class _DailyFocusChart extends StatelessWidget {
                       final day = entry.key;
                       final seconds = entry.value;
                       final date = '${day.month}/${day.day}';
-                      final hours = seconds ~/ 3600;
-                      final minutes = seconds % 3600 ~/ 60;
-                      final amount = hours > 0
-                          ? '${hours}h ${minutes}m'
-                          : seconds > 0 && seconds < 60
-                              ? bilingual(context, '${seconds}秒', '${seconds}s')
-                              : bilingual(context, '${minutes}分', '${minutes}m');
+                      final isToday = day == today;
+                      final amount = _dailyDuration(context, seconds);
+                      final barColor = isToday ? AppTheme.sunrise : colors.primary;
                       final height = maxSeconds == 0
                           ? 0.0
                           : plotHeight * (seconds / maxSeconds);
@@ -146,7 +185,7 @@ class _DailyFocusChart extends StatelessWidget {
                                 height: 24,
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
-                                  child: Text(amount, style: theme.textTheme.bodySmall),
+                                  child: Text(amount, style: theme.textTheme.bodySmall?.copyWith(color: isToday ? barColor : colors.onSurface)),
                                 ),
                               ),
                               SizedBox(
@@ -154,7 +193,7 @@ class _DailyFocusChart extends StatelessWidget {
                                 width: 20,
                                 child: DecoratedBox(
                                   decoration: BoxDecoration(
-                                    color: colors.primary,
+                                    color: barColor,
                                     borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
                                   ),
                                 ),
@@ -165,7 +204,10 @@ class _DailyFocusChart extends StatelessWidget {
                                 height: 24,
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
-                                  child: Text(date, style: theme.textTheme.labelSmall),
+                                  child: Text(date, style: theme.textTheme.labelSmall?.copyWith(
+                                    decoration: isToday ? TextDecoration.underline : null,
+                                    decorationColor: isToday ? barColor : null,
+                                  )),
                                 ),
                               ),
                             ],
@@ -182,6 +224,16 @@ class _DailyFocusChart extends StatelessWidget {
       ),
     );
   }
+}
+
+String _dailyDuration(BuildContext context, int seconds) {
+  final hours = seconds ~/ 3600;
+  final minutes = seconds % 3600 ~/ 60;
+  if (hours > 0) return '${hours}h ${minutes}m';
+  if (seconds > 0 && seconds < 60) {
+    return bilingual(context, '$seconds秒', '${seconds}s');
+  }
+  return bilingual(context, '$minutes分', '${minutes}m');
 }
 
 class _FocusHistoryTile extends StatelessWidget {
