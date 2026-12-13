@@ -89,6 +89,47 @@ class FocusRecordsRepository {
     return (titles: Map.unmodifiable(titles), tags: Map.unmodifiable(tags));
   }
 
+  /// Totals by local calendar day, including days without matching sessions.
+  Map<DateTime, int> dailyTotals(
+    DateTime start,
+    DateTime end, {
+    String titleQuery = '',
+    String tagQuery = '',
+  }) {
+    final first = start.toLocal();
+    final last = end.toLocal();
+    final firstDay = DateTime(first.year, first.month, first.day);
+    final lastDay = DateTime(last.year, last.month, last.day);
+    final totals = <DateTime, int>{};
+    for (var day = firstDay; !day.isAfter(lastDay);
+        day = DateTime(day.year, day.month, day.day + 1)) {
+      totals[day] = 0;
+    }
+    final titleNeedle = titleQuery.trim().toLowerCase();
+    final tagNeedle = FocusTag.normalize(tagQuery).toLowerCase();
+    for (final record in records) {
+      final parts = record.split('|');
+      if (parts.length < 2 || parts.length > 4) continue;
+      final date = DateTime.tryParse(parts[0])?.toLocal();
+      final seconds = int.tryParse(parts[1]);
+      if (date == null || seconds == null || seconds <= 0) continue;
+      final day = DateTime(date.year, date.month, date.day);
+      final previous = totals[day];
+      if (previous == null) continue;
+      if (titleNeedle.isNotEmpty || tagNeedle.isNotEmpty) {
+        final details = parts.length == 4 ? _readDetails(parts[3]) : null;
+        if (details == null ||
+            !details.title.toLowerCase().contains(titleNeedle) ||
+            (tagNeedle.isNotEmpty &&
+                !details.tags.any((tag) => tag.toLowerCase() == tagNeedle))) {
+          continue;
+        }
+      }
+      totals[day] = previous + seconds;
+    }
+    return Map.unmodifiable(totals);
+  }
+
   Set<String> get savedTags {
     final result = <String>{};
     for (final record in records) {
