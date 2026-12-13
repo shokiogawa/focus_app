@@ -1,0 +1,122 @@
+name: Android signed bundle to private delivery
+on:
+  push:
+    branches: ['store-signing/natumori-android']
+permissions:
+  contents: read
+jobs:
+  android:
+    if: github.repository == 'shokiogawa/focus_app' && github.ref == 'refs/heads/store-signing/natumori-android'
+    runs-on: ubuntu-latest
+    environment: natumori-android-signing
+    timeout-minutes: 30
+    env:
+      PACKAGE_ID: com.shokiogawa.focusapp
+      STORE_VERSION_CODE: '36'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: .fvmrc
+          channel: stable
+          cache: true
+      - name: Fetch and verify approved BGM
+        uses: ./.github/actions/private-bgm
+        env:
+          GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON }}
+      - name: Prepare Android
+        run: |
+          if [ ! -f android/app/build.gradle.kts ] && [ ! -f android/app/build.gradle ]; then
+            flutter create --platforms=android --project-name focus_app --org com.shokiogawa --no-pub .
+            rm -f test/widget_test.dart
+          fi
+          python3 scripts/configure_background_audio.py android
+          python3 scripts/generate_preview_audio.py
+          flutter pub get
+          python3 scripts/generate_launcher_icons.py android
+      - run: flutter analyze
+      - run: flutter test
+      - name: Configure production signing
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -eu
+          umask 077
+          : "${KEYSTORE_B64:?Missing ANDROID_KEYSTORE_BASE64}"
+          : "${STORE_PASSWORD:?Missing ANDROID_STORE_PASSWORD}"
+          : "${KEY_PASSWORD:?Missing ANDROID_KEY_PASSWORD}"
+          : "${KEY_ALIAS:?Missing ANDROID_KEY_ALIAS}"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          python3 scripts/configure_release_signing.py
+      - name: Build signed App Bundle
+        env:
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: flutter build appbundle --release --build-number "$STORE_VERSION_CODE"
+      - name: Verify signature
+        run: |
+          set -euo pipefail
+          LC_ALL=C jarsigner -verify build/app/outputs/bundle/release/app-release.aab | tee "$RUNNER_TEMP/aab-signature.txt"
+          grep -Fxq 'jar verified.' "$RUNNER_TEMP/aab-signature.txt"
+      - name: Verify BGM in signed bundle (do not publish private assets as an artifact)
+        run: |
+          python3 - <<'PY'
+          import ast
+          import hashlib
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          manifest = ast.parse(Path('scripts/fetch_private_bgm.py').read_text())
+          tracks = next(ast.literal_eval(node.value) for node in manifest.body
+                        if isinstance(node, ast.Assign) and any(
+                            isinstance(target, ast.Name) and target.id == 'TRACKS'
+                            for target in node.targets))
+          if not tracks:
+              raise SystemExit('Approved BGM manifest is empty')
+          path = 'build/app/outputs/bundle/release/app-release.aab'
+          with ZipFile(path) as aab:
+              for name, (_, size, digest) in tracks.items():
+                  entry = f'base/assets/flutter_assets/assets/audio/bgm/{name}'
+                  data = aab.read(entry)
+                  if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
+                      raise SystemExit(f'Bundle BGM mismatch: {name}')
+          print(f'Verified {len(tracks)} approved BGM files in the signed AAB')
+          PY
+      - name: Validate package, target SDK, and version code
+        shell: bash
+        run: |
+          set -euo pipefail
+          aab=build/app/outputs/bundle/release/app-release.aab
+          jar="$RUNNER_TEMP/bundletool.jar"
+          curl --fail --silent --show-error --location --retry 3 https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar --output "$jar"
+          printf '%s  %s\n' a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29 "$jar" | sha256sum -c -
+          java -jar "$jar" validate --bundle="$aab"
+          java -jar "$jar" dump manifest --bundle="$aab" > "$RUNNER_TEMP/natumori-manifest.xml"
+          python3 - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+          manifest = ET.parse(os.environ['RUNNER_TEMP'] + '/natumori-manifest.xml').getroot()
+          android = '{http://schemas.android.com/apk/res/android}'
+          code = int(manifest.attrib[android + 'versionCode'])
+          target = int(manifest.find('uses-sdk').attrib[android + 'targetSdkVersion'])
+          assert manifest.attrib['package'] == os.environ['PACKAGE_ID']
+          assert code == int(os.environ['STORE_VERSION_CODE']) and code > 35
+          assert target >= 36
+          print(f'Package, versionCode {code}, Android target API {target} verified')
+          PY
+      - name: Deliver verified bundle to private repository only
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_DELIVERY_TOKEN }}
+        run: bash scripts/deliver_private_release.sh android build/app/outputs/bundle/release/app-release.aab
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks" build/app/outputs/bundle/release/app-release.aab

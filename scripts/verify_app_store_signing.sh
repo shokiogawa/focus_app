@@ -95,5 +95,6 @@ for name, (_, size, digest) in tracks.items():
     data = (app / 'Frameworks/App.framework/flutter_assets/assets/audio/bgm' / name).read_bytes()
     if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
         raise SystemExit(f'Exported BGM mismatch: {name}')
-print(f'Verified local signed IPA and {len(tracks)} approved BGM tracks; no upload performed')
+print(f'Verified local signed IPA and {len(tracks)} approved BGM tracks before private delivery')
 PY
+install -m 600 "$ipa" "$RUNNER_TEMP/natumori-verified.ipa"
