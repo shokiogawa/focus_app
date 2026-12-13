@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>natumori — 夏の集中タイマー</title>
+  <defs><clipPath id="dial"><circle cx="512" cy="553" r="224"/></clipPath></defs>
+  <rect width="1024" height="1024" fill="#DCEEF2"/>
+  <path d="M512 229v70m-61-72h122m110 166 38-39" fill="none" stroke="#23546B" stroke-width="36" stroke-linecap="round"/>
+  <circle cx="512" cy="553" r="248" fill="#F7FCFC"/>
+  <g clip-path="url(#dial)">
+    <circle cx="616" cy="619" r="59" fill="#F0CC76"/>
+    <path d="M278 646c80-44 150-45 234-9 74 31 135 31 234-12v164H278Z" fill="#9BCFD8"/>
+    <path d="M278 701c88 20 153 18 242-12 96-33 152-39 226-21v121H278Z" fill="#57A2B6"/>
+  </g>
+  <circle cx="512" cy="553" r="248" fill="none" stroke="#23546B" stroke-width="42"/>
+  <path d="M512 553 434 445" fill="none" stroke="#23546B" stroke-width="36" stroke-linecap="round"/>
+  <circle cx="512" cy="553" r="25" fill="#23546B"/>
+  <path d="M512 377v23m-176 153h23m306 0h23" fill="none" stroke="#5F9FB1" stroke-width="23" stroke-linecap="round"/>
+</svg>
