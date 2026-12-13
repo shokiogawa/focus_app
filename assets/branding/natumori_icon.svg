@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <title>natumori — 夕暮れの風鈴</title>
-  <rect width="1024" height="1024" fill="#243C37"/>
-  <path d="M512 192v104" fill="none" stroke="#F7E8CA" stroke-width="31" stroke-linecap="round"/>
-  <path d="M512 296c-102 0-184 82-184 184v41c0 12 10 22 22 22h324c12 0 22-10 22-22v-41c0-102-82-184-184-184Z" fill="#F7E8CA"/>
-  <path d="m512 543 18 83" fill="none" stroke="#F7E8CA" stroke-width="28" stroke-linecap="round"/>
-  <path d="m471 630 112-25a12 12 0 0 1 14 9l43 191a12 12 0 0 1-9 14l-112 25a12 12 0 0 1-14-9l-43-191a12 12 0 0 1 9-14Z" fill="#EC9875"/>
+  <title>natumori — 夏の朝の風鈴</title>
+  <rect width="1024" height="1024" fill="#DCEEF2"/>
+  <path d="M512 192v104" fill="none" stroke="#24596C" stroke-width="31" stroke-linecap="round"/>
+  <path d="M512 296c-102 0-184 82-184 184v41c0 12 10 22 22 22h324c12 0 22-10 22-22v-41c0-102-82-184-184-184Z" fill="#F8FCFD" stroke="#24596C" stroke-width="26"/>
+  <path d="m512 543 18 83" fill="none" stroke="#24596C" stroke-width="28" stroke-linecap="round"/>
+  <path d="m471 630 112-25a12 12 0 0 1 14 9l43 191a12 12 0 0 1-9 14l-112 25a12 12 0 0 1-14-9l-43-191a12 12 0 0 1 9-14Z" fill="#418399"/>
 </svg>
