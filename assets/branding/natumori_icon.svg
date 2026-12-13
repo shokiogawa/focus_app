@@ -1,16 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <title>natumori — 夏の集中タイマー</title>
-  <defs><clipPath id="dial"><circle cx="512" cy="553" r="224"/></clipPath></defs>
-  <rect width="1024" height="1024" fill="#DCEEF2"/>
-  <path d="M512 229v70m-61-72h122m110 166 38-39" fill="none" stroke="#23546B" stroke-width="36" stroke-linecap="round"/>
-  <circle cx="512" cy="553" r="248" fill="#F7FCFC"/>
-  <g clip-path="url(#dial)">
-    <circle cx="616" cy="619" r="59" fill="#F0CC76"/>
-    <path d="M278 646c80-44 150-45 234-9 74 31 135 31 234-12v164H278Z" fill="#9BCFD8"/>
-    <path d="M278 701c88 20 153 18 242-12 96-33 152-39 226-21v121H278Z" fill="#57A2B6"/>
-  </g>
-  <circle cx="512" cy="553" r="248" fill="none" stroke="#23546B" stroke-width="42"/>
-  <path d="M512 553 434 445" fill="none" stroke="#23546B" stroke-width="36" stroke-linecap="round"/>
-  <circle cx="512" cy="553" r="25" fill="#23546B"/>
-  <path d="M512 377v23m-176 153h23m306 0h23" fill="none" stroke="#5F9FB1" stroke-width="23" stroke-linecap="round"/>
+<title>natumori — 田んぼに残る夏の夕焼け</title>
+<defs><clipPath id="dial"><circle cx="512" cy="553" r="225"/></clipPath></defs>
+<rect width="1024" height="1024" fill="#172239"/>
+<path d="M512 229v70m-61-72h122m110 166 38-39" fill="none" stroke="#D5E1ED" stroke-width="36" stroke-linecap="round"/>
+<g clip-path="url(#dial)">
+<rect x="260" y="290" width="510" height="510" fill="#4B5479"/>
+<path d="M270 608Q443 600 520 610T755 593V776H270Z" fill="#C18480"/>
+<path d="M515 640c-1-23 14-39 34-43-10-19 4-42 25-46-6-21 10-42 32-44 4-26 29-43 53-37 24 6 39 26 38 49 23-6 46 9 49 33 20-1 38 15 39 36l0 58Z" fill="#F3BEA0"/>
+<path d="M515 640c2-22 14-37 34-43 17 7 31 6 47-3 16 5 34 2 48-10 20 2 33-5 43-15 19 5 38-1 59-17 20-1 38 15 39 36v58Z" fill="#CD9292"/>
+<path d="M253 675c109-47 207-47 328-23 66 12 126 7 198-18v153H253Z" fill="#314D57"/>
+<path d="M247 721c97-41 214-49 312-37 73 10 154-4 219-28v121H247Z" fill="#47695F"/>
+<path d="M293 749c97-38 172-48 257-38 83 10 151-9 219-34M354 777c59-22 117-32 201-26 76 6 146-12 185-30" fill="none" stroke="#98AD82" stroke-width="8" stroke-linecap="round"/>
+</g>
+<circle cx="512" cy="553" r="248" fill="none" stroke="#D5E1ED" stroke-width="42"/>
+<path d="M512 553 432 444" fill="none" stroke="#F0F1F5" stroke-width="36" stroke-linecap="round"/>
+<circle cx="512" cy="553" r="24" fill="#F0F1F5"/>
+<path d="M512 376v24m-176 153h24m305 0h24" fill="none" stroke="#D5E1ED" stroke-width="19" stroke-linecap="round" opacity=".77"/>
 </svg>
+
