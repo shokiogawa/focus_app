@@ -8,6 +8,7 @@ class Scene {
       .replaceFirst('assets/images/', 'assets/audio/ambient/')
       .replaceFirst('.webp', '.m4a');
   String get videoAsset => imageAsset.replaceFirst('assets/images/', 'assets/videos/').replaceFirst('.webp', '.mp4');
+  String get loopAsset => videoAsset.replaceFirst('assets/videos/', 'assets/videos/loops/');
   final IconData icon;
   final int hours;
   final bool paid;
