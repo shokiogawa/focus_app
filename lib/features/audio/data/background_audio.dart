@@ -10,7 +10,8 @@ Future<void> initializeBackgroundAudio() async {
       androidNotificationChannelId: 'com.shokiogawa.focusapp.channel.audio',
       androidNotificationChannelName: 'natumori 再生コントロール',
       androidNotificationIcon: 'drawable/ic_natumori_media',
-      androidNotificationOngoing: true,
+      // Keep paused playback available without requiring a persistent card.
+      androidNotificationOngoing: false,
       androidStopForegroundOnPause: false,
     ),
   );
