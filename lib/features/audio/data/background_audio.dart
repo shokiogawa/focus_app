@@ -8,8 +8,9 @@ Future<void> initializeBackgroundAudio() async {
     builder: BgmPlayer.new,
     config: const AudioServiceConfig(
       androidNotificationChannelId: 'com.shokiogawa.focusapp.channel.audio',
-      androidNotificationChannelName: 'あの夏のつづき BGM',
-      androidNotificationOngoing: false,
+      androidNotificationChannelName: 'natumori 再生コントロール',
+      androidNotificationIcon: 'drawable/ic_natumori_media',
+      androidNotificationOngoing: true,
       androidStopForegroundOnPause: false,
     ),
   );

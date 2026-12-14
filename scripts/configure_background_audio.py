@@ -14,6 +14,16 @@ def attr(name):
     return '{' + ANDROID + '}' + name
 
 def configure_android():
+    # Generated Android projects also need this resource before packaging.
+    icon = pathlib.Path('android/app/src/main/res/drawable/ic_natumori_media.xml')
+    icon.parent.mkdir(parents=True, exist_ok=True)
+    icon.write_text('''<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M8,5v14l11,-7z" />
+</vector>
+''', encoding='utf-8')
     path = pathlib.Path('android/app/src/main/AndroidManifest.xml')
     tree = ET.parse(path)
     root = tree.getroot()
