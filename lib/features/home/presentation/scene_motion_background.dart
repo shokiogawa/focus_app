@@ -17,13 +17,11 @@ class SceneMotionBackground extends StatefulWidget {
 
 class _SceneMotionBackgroundState extends State<SceneMotionBackground>
     with WidgetsBindingObserver {
-  final _cycle = SceneMotionCycle();
+  bool? _portrait;
   VideoPlayerController? _player;
   bool _visible = false;
   bool _foreground = true;
   int _generation = 0;
-  bool _finishing = false;
-  bool? _portrait;
 
   @override
   void initState() {
@@ -45,7 +43,7 @@ class _SceneMotionBackgroundState extends State<SceneMotionBackground>
   @override
   void didUpdateWidget(covariant SceneMotionBackground oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.scene.videoAsset != widget.scene.videoAsset ||
+    if (oldWidget.scene.loopAsset != widget.scene.loopAsset ||
         oldWidget.enabled != widget.enabled) {
       _restart();
     }
@@ -62,11 +60,13 @@ class _SceneMotionBackgroundState extends State<SceneMotionBackground>
 
   void _restart() {
     _generation++;
-    _cycle.cancel();
     _release();
-    if (widget.enabled && _foreground) {
-      final generation = _generation;
-      _cycle.schedule(() => unawaited(_play(generation)));
+    if (shouldPlaySceneLoop(
+      enabled: widget.enabled,
+      foreground: _foreground,
+      portrait: _portrait == true,
+    )) {
+      unawaited(_play(_generation));
     }
   }
 
@@ -74,7 +74,6 @@ class _SceneMotionBackgroundState extends State<SceneMotionBackground>
     final player = _player;
     _player = null;
     _visible = false;
-    _finishing = false;
     if (player != null) {
       player.removeListener(_onVideo);
       unawaited(player.dispose());
@@ -85,7 +84,7 @@ class _SceneMotionBackgroundState extends State<SceneMotionBackground>
 
   Future<void> _play(int generation) async {
     try {
-      final asset = widget.scene.videoAsset;
+      final asset = widget.scene.loopAsset;
       final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
       if (!_valid(generation) || !manifest.listAssets().contains(asset)) return;
       final player = VideoPlayerController.asset(
@@ -99,46 +98,37 @@ class _SceneMotionBackgroundState extends State<SceneMotionBackground>
       if (!canPlaySceneVideo(
         width: size.width,
         height: size.height,
-        portrait: _portrait == true,
+        portrait: true,
       )) {
-        _release();
+        _fallback();
         return;
       }
       await player.setVolume(0);
       if (!_valid(generation)) return;
-      await player.setLooping(false);
+      await player.setLooping(true);
       if (!_valid(generation)) return;
       player.addListener(_onVideo);
-      setState(() => _visible = true);
       await player.play();
+      if (_valid(generation)) setState(() => _visible = true);
     } catch (_) {
-      if (_valid(generation)) {
-        _restart();
-        setState(() {});
-      }
+      if (_valid(generation)) _fallback();
     }
   }
 
   void _onVideo() {
-    final player = _player;
-    if (player == null || _finishing) return;
-    if (player.value.hasError || player.value.isCompleted) {
-      _finishing = true;
-      final generation = _generation;
-      setState(() => _visible = false);
-      unawaited(Future<void>.delayed(const Duration(milliseconds: 350), () {
-        if (!_valid(generation)) return;
-        _restart();
-        setState(() {});
-      }));
-    }
+    if (_player?.value.hasError == true) _fallback();
+  }
+
+  void _fallback() {
+    _generation++;
+    _release();
+    setState(() {});
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _generation++;
-    _cycle.cancel();
     _release();
     super.dispose();
   }
@@ -146,23 +136,18 @@ class _SceneMotionBackgroundState extends State<SceneMotionBackground>
   @override
   Widget build(BuildContext context) {
     final player = _player;
-    return Stack(fit: StackFit.expand, children: [
-      SceneArtwork(scene: widget.scene, fit: BoxFit.cover),
-      if (player != null && player.value.isInitialized)
-        AnimatedOpacity(
-          opacity: _visible ? 1 : 0,
-          duration: const Duration(milliseconds: 300),
-          child: ClipRect(
-            child: FittedBox(
-              fit: BoxFit.cover,
-              child: SizedBox(
-                width: player.value.size.width,
-                height: player.value.size.height,
-                child: VideoPlayer(player),
-              ),
-            ),
-          ),
+    if (!_visible || player == null) {
+      return SceneArtwork(scene: widget.scene, fit: BoxFit.cover);
+    }
+    return ClipRect(
+      child: FittedBox(
+        fit: BoxFit.cover,
+        child: SizedBox(
+          width: player.value.size.width,
+          height: player.value.size.height,
+          child: VideoPlayer(player),
         ),
-    ]);
+      ),
+    );
   }
 }

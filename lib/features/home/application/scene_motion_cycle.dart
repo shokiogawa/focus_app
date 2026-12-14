@@ -1,21 +1,10 @@
-import 'dart:async';
-
-/// Schedules one motion clip after each quiet interval.
-class SceneMotionCycle {
-  SceneMotionCycle({this.quietInterval = const Duration(seconds: 50)});
-  final Duration quietInterval;
-  Timer? _timer;
-
-  void schedule(void Function() onReady) {
-    cancel();
-    _timer = Timer(quietInterval, onReady);
-  }
-
-  void cancel() {
-    _timer?.cancel();
-    _timer = null;
-  }
-}
+/// Only portrait loops are bundled. Never start a decoder in the background.
+bool shouldPlaySceneLoop({
+  required bool enabled,
+  required bool foreground,
+  required bool portrait,
+}) =>
+    enabled && foreground && portrait;
 
 /// Avoid cropping a landscape clip into a portrait background or vice versa.
 bool canPlaySceneVideo({
