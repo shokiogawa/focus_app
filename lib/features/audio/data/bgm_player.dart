@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:audio_service/audio_service.dart';
 import 'package:just_audio/just_audio.dart';
+import 'media_card_state.dart';
 
 class BgmPlayer extends BaseAudioHandler {
   final AudioPlayer _player = AudioPlayer();
@@ -12,20 +13,18 @@ class BgmPlayer extends BaseAudioHandler {
   BgmPlayer() {
     _subscription = _player.playerStateStream.listen((event) {
       if (_loading) return;
-      playbackState.add(PlaybackState(
-        controls: [event.playing ? MediaControl.pause : MediaControl.play, MediaControl.stop],
-        androidCompactActionIndices: const [0],
-        playing: event.playing,
-        processingState: switch (event.processingState) {
-          ProcessingState.idle => AudioProcessingState.idle,
-          ProcessingState.loading => AudioProcessingState.loading,
-          ProcessingState.buffering => AudioProcessingState.buffering,
-          ProcessingState.ready => AudioProcessingState.ready,
-          ProcessingState.completed => AudioProcessingState.completed,
-        },
-      ));
+      _publishMediaState(event);
       if (!event.playing && _ambient.playing) unawaited(_ambient.pause());
     });
+  }
+
+  void _publishMediaState(PlayerState state) {
+    playbackState.add(mediaCardState(
+      state,
+      position: _player.position,
+      bufferedPosition: _player.bufferedPosition,
+      speed: _player.speed,
+    ));
   }
 
   Stream<PlayerState> get playerStates => _player.playerStateStream;
@@ -42,9 +41,16 @@ class BgmPlayer extends BaseAudioHandler {
         await _ambient.setAudioSource(AudioSource.asset(ambient!));
         await _ambient.setLoopMode(LoopMode.one);
       }
-      mediaItem.add(MediaItem(id: bgm ?? ambient!, title: title, album: 'あの夏のつづき'));
+      mediaItem.add(MediaItem(
+        id: bgm ?? ambient!,
+        title: title,
+        displayTitle: title,
+        displaySubtitle: 'natumori',
+        artist: 'natumori',
+      ));
     } finally {
       _loading = false;
+      _publishMediaState(_player.playerState);
     }
   }
   Future<void> volume(double bgm, double ambient) async {

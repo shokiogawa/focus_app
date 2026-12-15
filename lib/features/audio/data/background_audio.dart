@@ -8,7 +8,9 @@ Future<void> initializeBackgroundAudio() async {
     builder: BgmPlayer.new,
     config: const AudioServiceConfig(
       androidNotificationChannelId: 'com.shokiogawa.focusapp.channel.audio',
-      androidNotificationChannelName: 'あの夏のつづき BGM',
+      androidNotificationChannelName: 'natumori 再生コントロール',
+      androidNotificationIcon: 'drawable/ic_natumori_media',
+      // Keep paused playback available without requiring a persistent card.
       androidNotificationOngoing: false,
       androidStopForegroundOnPause: false,
     ),
