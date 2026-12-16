@@ -78,7 +78,7 @@ class BgmPlayer extends BaseAudioHandler {
     final next = _queue.then((_) async {
       if (!_disposed) await operation();
     });
-    _queue = next.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    _queue = next.then<void>((_) {}, onError: (Object _, StackTrace __) {});
     return next;
   }
 
