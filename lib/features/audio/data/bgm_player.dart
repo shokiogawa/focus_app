@@ -33,8 +33,7 @@ class BgmPlayer extends BaseAudioHandler {
     _subscription = _player.playerStateStream.listen((event) {
       if (_loading || _disposed) return;
       _publishMediaState(event);
-      // Only the primary acquires audio focus. Never play ambient on its own
-      // if the OS declined primary playback.
+      // Only the primary acquires audio focus. Mirror its ready/playing state.
       if (_intent.shouldPlayAmbient(
         available: _hasAmbient,
         primaryReadyAndPlaying:
@@ -47,7 +46,8 @@ class BgmPlayer extends BaseAudioHandler {
     });
     _interruptions = session.interruptionEventStream.listen((event) {
       if (event.type == AudioInterruptionType.unknown) {
-        if (event.begin) _stopForExternalChange();
+        // An unknown end can also mean the OS did not authorize resuming.
+        _stopForExternalChange();
       } else {
         if (event.begin) {
           _intent.interrupt();
