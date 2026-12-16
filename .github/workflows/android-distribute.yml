@@ -55,7 +55,7 @@ jobs:
       - name: Tests if present
         run: |
           if [ -d test ] && find test -name '*_test.dart' -print -quit | grep -q .; then flutter test; fi
-      - run: flutter build apk --release --build-number "${{ github.run_number }}"
+      - run: flutter build apk --release --dart-define=NATUMORI_AUDIO_DIAGNOSTICS=true --build-number "${{ github.run_number }}"
       - name: Distribute Android
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && env.FIREBASE_APP_ID != '' && env.FIREBASE_CREDENTIALS != '' && env.TESTERS != ''
         shell: bash
