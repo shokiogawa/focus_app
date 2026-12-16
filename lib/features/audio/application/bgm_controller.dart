@@ -19,19 +19,25 @@ class BgmController extends Notifier<BgmStatus> {
   int _revision = 0;
   bool _disposed = false;
   String? _loadedAsset;
-  bool _applying = false;
+  bool? _lastRequestedPlaying;
+
+  void _updateStatus(PlayerState event) {
+    state = event.playing && event.processingState == ProcessingState.ready
+        ? BgmStatus.playing
+        : event.playing
+            ? BgmStatus.ready
+            : BgmStatus.paused;
+  }
 
   @override
   BgmStatus build() {
     final player = ref.watch(bgmPlayerProvider);
     final subscription = player.playerStates.listen((event) {
-      if (_disposed || _loadedAsset == null || _applying) return;
-      if (state == BgmStatus.loading || state == BgmStatus.error || state == BgmStatus.unavailable) return;
-      state = event.playing && event.processingState == ProcessingState.ready
-          ? BgmStatus.playing
-          : event.playing ? BgmStatus.ready : BgmStatus.paused;
-      // System media controls can change playback outside the Flutter UI.
-      ref.read(sceneProvider.notifier).setPlaying(event.playing);
+      if (_disposed || _loadedAsset == null || state == BgmStatus.error) return;
+      _updateStatus(event);
+    });
+    final commands = player.mediaCommands.listen((playing) {
+      if (!_disposed) ref.read(sceneProvider.notifier).setPlaying(playing);
     });
     final errors = player.errors.listen((_) {
       if (!_disposed && _loadedAsset != null) state = BgmStatus.error;
@@ -41,6 +47,7 @@ class BgmController extends Notifier<BgmStatus> {
       _revision++;
       unawaited(subscription.cancel());
       unawaited(errors.cancel());
+      unawaited(commands.cancel());
     });
     ref.listen(sceneProvider.select((s) => (s.selected, s.playing)), (previous, next) => _schedule());
     ref.listen(soundSettingsProvider.select((s) => (s.bgm, s.ambient)), (previous, next) => _schedule());
@@ -57,12 +64,11 @@ class BgmController extends Notifier<BgmStatus> {
     final player = ref.read(bgmPlayerProvider);
     _queue = _queue.then((_) async {
       if (_disposed || revision != _revision) return;
-      _applying = true;
       try {
         if (_loadedAsset != asset) {
           _loadedAsset = null;
           state = BgmStatus.loading;
-          await player.stop();
+          _lastRequestedPlaying = null;
           final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
           if (_disposed || revision != _revision) return;
           final assets = manifest.listAssets();
@@ -87,20 +93,16 @@ class BgmController extends Notifier<BgmStatus> {
         }
         await player.volume(volume.bgm, volume.ambient);
         if (_disposed || revision != _revision) return;
-        if (scene.playing) {
-          state = BgmStatus.playing;
-          unawaited(player.play().catchError((Object error, StackTrace stack) {
-            if (!_disposed && revision == _revision) state = BgmStatus.error;
-          }));
-        } else {
-          await player.pause();
-          if (!_disposed && revision == _revision) state = BgmStatus.paused;
+        if (scene.playing != _lastRequestedPlaying) {
+          await player.setRequestedPlaying(scene.playing);
+          _lastRequestedPlaying = scene.playing;
+        }
+        if (!_disposed && revision == _revision) {
+          _updateStatus(player.playerState);
         }
       } catch (_) {
         _loadedAsset = null;
         if (!_disposed && revision == _revision) state = BgmStatus.error;
-      } finally {
-        _applying = false;
       }
     });
   }

@@ -12,6 +12,7 @@ dependencies:
   just_audio: ^0.10.6
   video_player: ^2.10.0
   audio_service: ^0.18.19
+  audio_session: ^0.2.2
   shared_preferences: ^2.3.0
 dev_dependencies:
   flutter_launcher_icons: ^0.14.4
