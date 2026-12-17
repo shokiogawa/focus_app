@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:flutter/widgets.dart';
+
+import 'audio_diagnostics.dart';
 
 import 'media_card_state.dart';
 import 'playback_intent.dart';
@@ -27,11 +30,29 @@ class BgmPlayer extends BaseAudioHandler {
   late final StreamSubscription<PlayerException> _primaryErrors;
   late final StreamSubscription<PlayerException> _ambientErrors;
 
+  StreamSubscription<PlayerState>? _ambientDiagnostics;
+  AppLifecycleListener? _lifecycleDiagnostics;
+
   BgmPlayer(AudioSession session) {
-    _primaryErrors = _player.errorStream.listen(_errors.add);
-    _ambientErrors = _ambient.errorStream.listen(_errors.add);
+    if (AudioDiagnostics.enabled) {
+      _lifecycleDiagnostics = AppLifecycleListener(
+        onStateChange: (state) => _trace('app:${state.name}'),
+      );
+      _ambientDiagnostics = _ambient.playerStateStream.listen((event) {
+        _trace('ambient:${event.processingState.name}/${event.playing}');
+      });
+    }
+    _primaryErrors = _player.errorStream.listen((error) {
+      _trace('primary_error');
+      _errors.add(error);
+    });
+    _ambientErrors = _ambient.errorStream.listen((error) {
+      _trace('ambient_error');
+      _errors.add(error);
+    });
     _subscription = _player.playerStateStream.listen((event) {
       if (_loading || _disposed) return;
+      _trace('primary:${event.processingState.name}/${event.playing}');
       _publishMediaState(event);
       // Only the primary acquires audio focus. Mirror its ready/playing state.
       if (_intent.shouldPlayAmbient(
@@ -45,6 +66,7 @@ class BgmPlayer extends BaseAudioHandler {
       }
     });
     _interruptions = session.interruptionEventStream.listen((event) {
+      _trace('interruption:${event.type.name}/${event.begin}');
       if (event.type == AudioInterruptionType.unknown) {
         // An unknown end can also mean the OS did not authorize resuming.
         _stopForExternalChange();
@@ -58,8 +80,20 @@ class BgmPlayer extends BaseAudioHandler {
       }
     });
     _routeChanges = session.becomingNoisyEventStream.listen((_) {
+      _trace('route_change');
       _stopForExternalChange();
     });
+  }
+
+  void _trace(String event) {
+    if (!AudioDiagnostics.enabled || _disposed) return;
+    AudioDiagnostics.shared.record(
+      '$event allowed=${_intent.shouldPlay}'
+      ' primary=${_player.playing}/${_player.processingState.name}'
+      '@${_player.position.inMilliseconds}'
+      ' ambient=${_ambient.playing}/${_ambient.processingState.name}'
+      '@${_ambient.position.inMilliseconds}',
+    );
   }
 
   void _stopForExternalChange() {
@@ -70,7 +104,10 @@ class BgmPlayer extends BaseAudioHandler {
 
   void _observe(Future<void> operation) {
     unawaited(operation.catchError((Object error, StackTrace stack) {
-      if (!_disposed) _errors.add(error);
+      if (!_disposed) {
+        _trace('command_error');
+        _errors.add(error);
+      }
     }));
   }
 
@@ -98,6 +135,7 @@ class BgmPlayer extends BaseAudioHandler {
 
   Future<void> load(String? bgm, String title, {String? ambient}) =>
       _enqueue(() async {
+        _trace('load');
         _loading = true;
         _hasSource = false;
         try {
@@ -134,6 +172,7 @@ class BgmPlayer extends BaseAudioHandler {
 
   Future<void> setRequestedPlaying(bool playing) {
     _intent.request(playing);
+    _trace('request:$playing');
     return _enqueue(_applyIntent);
   }
 
@@ -159,6 +198,7 @@ class BgmPlayer extends BaseAudioHandler {
   @override
   Future<void> stop() {
     _intent.request(false);
+    _trace('request:stop');
     _mediaCommands.add(false);
     return _enqueue(() async {
       await _player.stop();
@@ -171,6 +211,8 @@ class BgmPlayer extends BaseAudioHandler {
 
   Future<void> dispose() async {
     _disposed = true;
+    _lifecycleDiagnostics?.dispose();
+    await _ambientDiagnostics?.cancel();
     await _subscription.cancel();
     await _interruptions.cancel();
     await _routeChanges.cancel();
