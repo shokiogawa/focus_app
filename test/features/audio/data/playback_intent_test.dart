@@ -25,6 +25,35 @@ void main() {
     expect(playsAmbient(true), isTrue);
   });
 
+  test('primary rebuffering keeps ambience playing without starting it', () {
+    final state = PlaybackIntent()..request(true);
+    bool playsAmbient({
+      required bool alreadyPlaying,
+      bool available = true,
+      bool bufferingAndPlaying = true,
+    }) => state.shouldPlayAmbient(
+      available: available,
+      primaryReadyAndPlaying: false,
+      primaryBufferingAndPlaying: bufferingAndPlaying,
+      ambientAlreadyPlaying: alreadyPlaying,
+    );
+
+    expect(playsAmbient(alreadyPlaying: true), isTrue);
+    expect(playsAmbient(alreadyPlaying: false), isFalse);
+    expect(playsAmbient(alreadyPlaying: true, available: false), isFalse);
+    expect(playsAmbient(alreadyPlaying: true, bufferingAndPlaying: false),
+        isFalse);
+    state.interrupt();
+    expect(playsAmbient(alreadyPlaying: true), isFalse);
+    state.endInterruption();
+    state.request(false);
+    expect(playsAmbient(alreadyPlaying: true), isFalse);
+
+    state.request(true);
+    state.cancelInterruption();
+    expect(playsAmbient(alreadyPlaying: true), isFalse);
+  });
+
   test('manual pause during an interruption prevents auto-resume', () {
     final state = PlaybackIntent()..request(true)..interrupt();
     state.request(false);

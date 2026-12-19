@@ -54,11 +54,15 @@ class BgmPlayer extends BaseAudioHandler {
       if (_loading || _disposed) return;
       _trace('primary:${event.processingState.name}/${event.playing}');
       _publishMediaState(event);
-      // Only the primary acquires audio focus. Mirror its ready/playing state.
+      // Only the primary acquires audio focus. Keep an already playing
+      // ambience layer through primary rebuffering, but only start it on ready.
       if (_intent.shouldPlayAmbient(
         available: _hasAmbient,
         primaryReadyAndPlaying:
             event.playing && event.processingState == ProcessingState.ready,
+        primaryBufferingAndPlaying:
+            event.playing && event.processingState == ProcessingState.buffering,
+        ambientAlreadyPlaying: _ambient.playing,
       )) {
         if (!_ambient.playing) _observe(_ambient.play());
       } else if (_ambient.playing) {
