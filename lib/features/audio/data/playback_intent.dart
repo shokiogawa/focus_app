@@ -8,7 +8,13 @@ class PlaybackIntent {
   bool shouldPlayAmbient({
     required bool available,
     required bool primaryReadyAndPlaying,
-  }) => shouldPlay && available && primaryReadyAndPlaying;
+    bool primaryBufferingAndPlaying = false,
+    bool ambientAlreadyPlaying = false,
+  }) =>
+      shouldPlay &&
+      available &&
+      (primaryReadyAndPlaying ||
+          (primaryBufferingAndPlaying && ambientAlreadyPlaying));
 
   void request(bool playing) => _requested = playing;
 
