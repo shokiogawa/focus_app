@@ -17,10 +17,11 @@ final sceneProvider = NotifierProvider<SceneController, SceneState>(SceneControl
 
 class SceneController extends Notifier<SceneState> {
   @override
-  SceneState build() => (selected: 0, playing: true, immersive: false);
+  // Background playback must start only after an explicit play request.
+  SceneState build() => (selected: 0, playing: false, immersive: false);
   void choose(int i) {
     if (!ref.read(unlockedScenesProvider).contains(i)) return;
-    state = (selected: i, playing: true, immersive: state.immersive);
+    state = (selected: i, playing: state.playing, immersive: state.immersive);
   }
   void step(int direction) {
     final list = ref.read(unlockedScenesProvider).toList();
