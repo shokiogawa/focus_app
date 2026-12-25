@@ -3,14 +3,12 @@ import '../../../core/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import '../domain/scene.dart';
 import '../application/scene_controller.dart';
-import '../../../shared/widgets/ad_placeholder.dart';
 
 class SummerMapPage extends StatefulWidget {
-  const SummerMapPage({super.key, required this.filter, required this.onFilter, required this.unlocked, required this.choose, required this.purchase, required this.complete, required this.sceneSeconds, required this.completedScenes});
+  const SummerMapPage({super.key, required this.filter, required this.onFilter, required this.unlocked, required this.choose, required this.sceneSeconds, required this.completedScenes});
   final int filter;
-  final ValueChanged<int> onFilter, choose, purchase;
+  final ValueChanged<int> onFilter, choose;
   final bool Function(int) unlocked;
-  final bool complete;
   final Map<int, int> sceneSeconds;
   final Set<int> completedScenes;
 
@@ -81,8 +79,6 @@ class _SummerMapPageState extends State<SummerMapPage> {
           ]));
         }),
       ),
-      if (!widget.complete && List.generate(scenes.length, (i) => i).any((i) => scenes[i].paid && !widget.unlocked(i))) Card(child: ListTile(title: Text(tr(context, '特別な夏 コンプリートセット')), subtitle: Text(tr(context, '3風景＋広告解除・980円')), onTap: () => widget.purchase(6))),
-      AdPlaceholder(hidden: widget.complete),
       ])),
       if (selected != null)
         Padding(
@@ -94,9 +90,7 @@ class _SummerMapPageState extends State<SummerMapPage> {
             unlocked: widget.unlocked(selected),
             onTap: widget.unlocked(selected)
                 ? () => widget.choose(selected)
-                : scenes[selected].paid
-                    ? () => widget.purchase(selected)
-                    : null,
+                : null,
           ),
         ),
     ]);
@@ -177,9 +171,9 @@ class _SceneDetails extends StatelessWidget {
     final scene = scenes[index];
     return Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(tr(context, scene.title), style: Theme.of(context).textTheme.titleMedium),
-      Text(achieved ? tr(context, '達成済み') : unlocked ? bilingual(context, 'あと${((sceneGoalSeconds - seconds).clamp(0, sceneGoalSeconds) / 60).ceil()}分で達成', '${((sceneGoalSeconds - seconds).clamp(0, sceneGoalSeconds) / 60).ceil()} min left') : scene.paid ? tr(context, '480円・買い切り') : bilingual(context, '累計${scene.hours}時間で解放', 'Unlock at ${scene.hours} h')),
+      Text(achieved ? tr(context, '達成済み') : unlocked ? bilingual(context, 'あと${((sceneGoalSeconds - seconds).clamp(0, sceneGoalSeconds) / 60).ceil()}分で達成', '${((sceneGoalSeconds - seconds).clamp(0, sceneGoalSeconds) / 60).ceil()} min left') : bilingual(context, '累計${scene.hours}時間で解放', 'Unlock at ${scene.hours} h')),
       const SizedBox(height: 8),
-      SizedBox(width: double.infinity, child: FilledButton(onPressed: onTap, child: Text(unlocked ? tr(context, 'この風景へ行く') : scene.paid ? tr(context, '購入して解放') : tr(context, '未解放')))),
+      SizedBox(width: double.infinity, child: FilledButton(onPressed: onTap, child: Text(unlocked ? tr(context, 'この風景へ行く') : tr(context, '未解放')))),
     ])));
   }
 }

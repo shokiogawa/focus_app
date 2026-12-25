@@ -1,13 +1,12 @@
 import '../../../core/localization/strings.dart';
 import '../../../core/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../shared/widgets/ad_placeholder.dart';
 import '../application/focus_records_controller.dart';
 import '../data/focus_records_repository.dart';
 import 'focus_tag_chips.dart';
 
 class FocusRecordsPage extends StatelessWidget {
-  const FocusRecordsPage({super.key,required this.period,required this.onPeriod,required this.totalLabel,required this.periodLabel,required this.count,required this.history,required this.breakdown,required this.dailyTotals,required this.dates,required this.titleQuery,required this.tagQuery,required this.tagOptions,required this.onFilter,required this.complete});
+  const FocusRecordsPage({super.key,required this.period,required this.onPeriod,required this.totalLabel,required this.periodLabel,required this.count,required this.history,required this.breakdown,required this.dailyTotals,required this.dates,required this.titleQuery,required this.tagQuery,required this.tagOptions,required this.onFilter});
   final int period, count;
   final ValueChanged<int> onPeriod;
   final String totalLabel, periodLabel;
@@ -18,7 +17,6 @@ class FocusRecordsPage extends StatelessWidget {
   final String titleQuery, tagQuery;
   final List<String> tagOptions;
   final void Function(DateTimeRangeFilter?, String, String) onFilter;
-  final bool complete;
   @override
   Widget build(BuildContext context){
     return ListView(padding:const EdgeInsets.all(20),children:[
@@ -112,7 +110,6 @@ class FocusRecordsPage extends StatelessWidget {
         ),
       for (final record in history)
         _FocusHistoryTile(record: record),
-      AdPlaceholder(hidden:complete),
     ]);
   }
 
