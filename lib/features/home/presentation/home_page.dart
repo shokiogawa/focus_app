@@ -155,7 +155,11 @@ class HomePage extends StatelessWidget {
               color: AppTheme.selection,
               borderRadius: BorderRadius.circular(12),
             ), child: Row(children: [
-              IconButton(onPressed: bgmStatus == BgmStatus.unavailable ? null : onPlay, icon: Icon(playing ? Icons.pause : Icons.play_arrow)),
+              IconButton(
+                tooltip: playing ? bilingual(context, '音声を一時停止', 'Pause audio') : bilingual(context, '音声を再生', 'Play audio'),
+                onPressed: bgmStatus == BgmStatus.unavailable ? null : onPlay,
+                icon: Icon(playing ? Icons.pause : Icons.play_arrow),
+              ),
               Expanded(child: Text(tr(context, scenes[scene].sound), style: Theme.of(context).textTheme.bodyMedium)),
               IconButton(tooltip: tr(context, 'サウンド設定'), icon: const Icon(Icons.tune), onPressed: () => showModalBottomSheet<void>(
                 context: context, builder: (_) => SafeArea(child: Padding(padding: const EdgeInsets.all(20), child: SingleChildScrollView(child: soundControls))),
