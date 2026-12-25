@@ -11,8 +11,6 @@ import 'features/summer_map/presentation/summer_map_page.dart';
 import 'features/focus_timer/application/focus_timer_controller.dart';
 import 'features/focus_records/application/focus_records_controller.dart';
 import 'features/focus_records/presentation/focus_records_page.dart';
-import 'features/purchase/application/purchase_controller.dart';
-import 'features/purchase/presentation/purchase_dialog.dart';
 import 'features/settings/application/sound_settings_controller.dart';
 import 'features/settings/presentation/sound_controls.dart';
 import 'features/settings/presentation/settings_page.dart';
@@ -38,12 +36,6 @@ class SummerHome extends ConsumerWidget {
     if (ref.read(focusTimerProvider).running && ref.read(sceneProvider).selected != i) return;
     ref.read(sceneProvider.notifier).choose(i);
     ref.read(navigationProvider.notifier).select(0);
-  }
-  Future<void> purchase(BuildContext context, WidgetRef ref, int i) async {
-    final option = await showPurchaseDialog(context, tr(context, scenes[i].title));
-    if (!context.mounted || option == null) return;
-    await ref.read(purchaseProvider.notifier).purchase(i, option);
-    if (context.mounted) choose(ref, i);
   }
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -86,13 +78,12 @@ class SummerHome extends ConsumerWidget {
                 return;
               }
               choose(ref, i);
-            }, purchase: (i) => purchase(context, ref, i), complete: ref.watch(purchaseProvider.select((s) => s.complete))));
+            }));
           case 2:
             final records = ref.watch(focusRecordsProvider);
-            return SafeArea(child: FocusRecordsPage(period: records.period, onPeriod: ref.read(focusRecordsProvider.notifier).selectPeriod, totalLabel: records.totalLabel, periodLabel: records.periodLabel, count: records.count, history: records.history, breakdown: records.breakdown, dailyTotals: records.dailyTotals, dates: records.dates, titleQuery: records.titleQuery, tagQuery: records.tagQuery, tagOptions: records.tagOptions, onFilter: ref.read(focusRecordsProvider.notifier).filterAnalysis, complete: ref.watch(purchaseProvider.select((s) => s.complete))));
+            return SafeArea(child: FocusRecordsPage(period: records.period, onPeriod: ref.read(focusRecordsProvider.notifier).selectPeriod, totalLabel: records.totalLabel, periodLabel: records.periodLabel, count: records.count, history: records.history, breakdown: records.breakdown, dailyTotals: records.dailyTotals, dates: records.dates, titleQuery: records.titleQuery, tagQuery: records.tagQuery, tagOptions: records.tagOptions, onFilter: ref.read(focusRecordsProvider.notifier).filterAnalysis));
           default:
-            final purchases = ref.watch(purchaseProvider);
-            return SafeArea(child: SettingsPage(soundControls: const _SoundControls(), ownedCount: purchases.owned.length, complete: purchases.complete));
+            return const SafeArea(child: SettingsPage(soundControls: _SoundControls()));
         }
       }),
       bottomNavigationBar: immersive ? null : NavigationBar(backgroundColor: home ? AppTheme.background.withValues(alpha: 0.91) : null, selectedIndex: page, onDestinationSelected: ref.read(navigationProvider.notifier).select, destinations: [

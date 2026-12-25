@@ -10,7 +10,7 @@ final completedScenesProvider = Provider<Set<int>>((ref) {
 });
 
 typedef SceneState = ({int selected, bool playing, bool immersive});
-// Preview release: all scenes are accessible; preserve scene metadata for future releases.
+// Initial free release: all scenes are accessible; preserve scene metadata for future releases.
 final unlockedScenesProvider = Provider<Set<int>>((ref) =>
     Set<int>.unmodifiable(List.generate(scenes.length, (i) => i)));
 final sceneProvider = NotifierProvider<SceneController, SceneState>(SceneController.new);
