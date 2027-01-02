@@ -122,7 +122,7 @@ class _DiarySheet extends StatelessWidget {
     final place = scene == null ? null : tr(context, scenes[scene].location);
     final titles = entry.titles.take(2);
     final ja = [
-      'きょうは、${place == null ? '' : '$placeで '}${minutes < 1 ? 'すこしだけ' : '$minutes分'} しゅうちゅうした。',
+      'きょうは、${place == null ? '' : '$placeで\n'}${minutes < 1 ? 'すこしだけ' : '$minutes分'} しゅうちゅうした。',
       if (titles.isNotEmpty) '${titles.map((t) => '「$t」').join('と')}をがんばった。',
       if (entry.sessions > 1) 'ぜんぶで ${entry.sessions}回。',
     ].join('\n');
