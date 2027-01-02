@@ -1,6 +1,4 @@
 import '../../../core/theme/app_theme.dart';
-import '../../focus_records/data/focus_records_repository.dart';
-import 'focus_details_dialog.dart';
 import '../../../core/localization/strings.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../summer_map/domain/scene.dart';
@@ -8,7 +6,7 @@ import '../../audio/application/bgm_controller.dart';
 import 'scene_motion_background.dart';
 
 class HomePage extends StatelessWidget {
-  const HomePage({super.key, required this.motion, required this.bgmStatus, required this.scene, required this.immersive, required this.playing, required this.onImmersive, required this.onPlay, required this.minutes, required this.remaining, required this.running, required this.onMinutes, required this.onTimer, required this.soundControls, required this.unlocked, required this.completed, required this.onMap, required this.onChoose, required this.paused, required this.pomodoro, required this.resting, required this.breakMinutes, required this.onPause, required this.onPomodoro, required this.onBreak});
+  const HomePage({super.key, required this.motion, required this.bgmStatus, required this.scene, required this.immersive, required this.playing, required this.onImmersive, required this.onPlay, required this.minutes, required this.remaining, required this.running, required this.onMinutes, required this.onStart, required this.onStop, required this.soundControls, required this.unlocked, required this.completed, required this.onMap, required this.onChoose, required this.paused, required this.pomodoro, required this.resting, required this.breakMinutes, required this.onPause, required this.onPomodoro, required this.onBreak});
   final BgmStatus bgmStatus;
   final int scene, minutes, remaining;
   final bool immersive, playing, running, paused, pomodoro, resting, motion;
@@ -17,7 +15,7 @@ class HomePage extends StatelessWidget {
   final ValueChanged<bool> onPomodoro;
   final ValueChanged<int> onBreak;
   final VoidCallback onImmersive, onPlay;
-  final ValueChanged<FocusDetails?> onTimer;
+  final VoidCallback onStart, onStop;
   final ValueChanged<int> onMinutes;
   final Widget soundControls;
   final Set<int> unlocked, completed;
@@ -101,18 +99,6 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  Future<void> _handleTimer(BuildContext context) async {
-    if (running || resting) {
-      onTimer(null);
-      return;
-    }
-    final details = await showDialog<FocusDetails>(
-      context: context,
-      builder: (_) => const FocusDetailsDialog(),
-    );
-    if (context.mounted && details != null) onTimer(details);
-  }
-
   @override
   Widget build(BuildContext context) {
     final artwork = SceneMotionBackground(scene: scenes[scene], enabled: motion);
@@ -180,7 +166,7 @@ class HomePage extends StatelessWidget {
                 Expanded(child: OutlinedButton(onPressed: onPause, child: Text(paused ? bilingual(context, '再開', 'Resume') : bilingual(context, '一時停止', 'Pause')))),
                 const SizedBox(width: 8),
               ],
-              Expanded(child: FilledButton(onPressed: () => _handleTimer(context), child: Text(resting ? (running ? bilingual(context, '休憩を終了', 'End break') : bilingual(context, '休憩を始める', 'Start break')) : running ? tr(context, '集中を終了') : tr(context, '集中を始める')))),
+              Expanded(child: FilledButton(onPressed: running ? onStop : onStart, child: Text(resting ? (running ? bilingual(context, '休憩を終了', 'End break') : bilingual(context, '休憩を始める', 'Start break')) : running ? tr(context, '集中を終了') : tr(context, '集中を始める')))),
             ]),
           ])))),
               ]),

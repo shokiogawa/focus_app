@@ -23,16 +23,30 @@ class FocusRecordsRepository {
     if (seconds <= 0) return;
     final timestamp = (sessionStart ?? DateTime.now()).toIso8601String();
     if (sessionStart != null && records.any((r) => r.split('|').first == timestamp)) return;
+    records.add(_encode(timestamp, '$seconds', '${scene ?? ''}', details));
+    prefs.setStringList('records', records);
+  }
+
+  /// Replaces the title and tags of the session that began at [sessionStart].
+  void setDetails(DateTime sessionStart, FocusDetails details) {
+    final timestamp = sessionStart.toIso8601String();
+    final index = records.lastIndexWhere((r) => r.split('|').first == timestamp);
+    if (index < 0) return;
+    final parts = records[index].split('|');
+    if (parts.length < 2 || parts.length > 4) return;
+    records[index] = _encode(timestamp, parts[1], parts.length > 2 ? parts[2] : '', details);
+    prefs.setStringList('records', records);
+  }
+
+  String _encode(String timestamp, String seconds, String scene, FocusDetails? details) {
     if (details != null && (details.title.isNotEmpty || details.tags.isNotEmpty)) {
       final metadata = Uri.encodeComponent(jsonEncode({
         'title': details.title,
         'tags': details.tags,
       }));
-      records.add('$timestamp|$seconds|${scene ?? ''}|$metadata');
-    } else {
-      records.add('$timestamp|$seconds${scene == null ? '' : '|$scene'}');
+      return '$timestamp|$seconds|$scene|$metadata';
     }
-    prefs.setStringList('records', records);
+    return '$timestamp|$seconds${scene.isEmpty ? '' : '|$scene'}';
   }
   int secondsSince(DateTime? cutoff){
     var sum=0;

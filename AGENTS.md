@@ -22,7 +22,12 @@ lib/
       application/scene_controller.dart
       presentation/summer_map_page.dart
       presentation/scene_artwork.dart
-    focus_timer/application/focus_timer_controller.dart
+    focus_timer/
+      application/focus_timer_controller.dart
+      application/pending_focus_details.dart
+      data/timer_notifications.dart
+      data/local_timer_notifications.dart
+      presentation/stop_timer_dialog.dart
     focus_records/
       application/focus_records_controller.dart
       data/focus_records_repository.dart
