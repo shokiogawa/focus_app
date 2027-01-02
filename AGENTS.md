@@ -27,6 +27,11 @@ lib/
       application/focus_records_controller.dart
       data/focus_records_repository.dart
       presentation/focus_records_page.dart
+    summer_diary/
+      domain/diary_entry.dart
+      data/diary_notes_repository.dart
+      application/diary_controller.dart
+      presentation/summer_diary_page.dart
     purchase/
       application/purchase_controller.dart
       data/demo_purchase_repository.dart

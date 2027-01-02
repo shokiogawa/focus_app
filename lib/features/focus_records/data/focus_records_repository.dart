@@ -7,6 +7,8 @@ import '../domain/focus_tag.dart';
 typedef FocusDetails = ({String title, List<String> tags});
 typedef FocusHistoryItem = ({String duration, String date, FocusDetails? details});
 
+typedef FocusSession = ({DateTime started, int seconds, int? scene, FocusDetails? details});
+
 typedef FocusTimeBreakdown = ({
   Map<String, int> titles,
   Map<String, int> tags,
@@ -41,6 +43,24 @@ class FocusRecordsRepository {
       if(date!=null&&(cutoff==null||!date.isBefore(cutoff))) sum+=int.tryParse(p[1])??0;
     }
     return sum;
+  }
+  /// Valid saved sessions in the order they were recorded.
+  List<FocusSession> get sessions {
+    final result = <FocusSession>[];
+    for (final record in records) {
+      final parts = record.split('|');
+      if (parts.length < 2 || parts.length > 4) continue;
+      final started = DateTime.tryParse(parts[0]);
+      final seconds = int.tryParse(parts[1]);
+      if (started == null || seconds == null || seconds <= 0) continue;
+      result.add((
+        started: started,
+        seconds: seconds,
+        scene: parts.length > 2 ? int.tryParse(parts[2]) : null,
+        details: parts.length == 4 ? _readDetails(parts[3]) : null,
+      ));
+    }
+    return List.unmodifiable(result);
   }
   Map<int, int> get sceneSeconds {
     final result = <int, int>{};
