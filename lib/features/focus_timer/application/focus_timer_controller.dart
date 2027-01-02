@@ -5,9 +5,15 @@ import '../../../core/providers/preferences_provider.dart';
 import '../../focus_records/application/focus_records_controller.dart';
 
 import '../../focus_records/data/focus_records_repository.dart';
+import '../../settings/application/sound_settings_controller.dart';
+import '../../summer_map/application/scene_controller.dart';
+import '../data/timer_notifications.dart';
+import 'pending_focus_details.dart';
 
 typedef FocusTimerState = ({int minutes, int remaining, bool running, bool paused, bool pomodoro, bool resting, int breakMinutes, int completion});
 final focusTimerProvider = NotifierProvider<FocusTimerController, FocusTimerState>(FocusTimerController.new);
+/// Overridden with the platform implementation in main.dart.
+final timerNotificationsProvider = Provider<TimerNotifications>((ref) => const NoTimerNotifications());
 final focusClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
 class FocusTimerController extends Notifier<FocusTimerState> {
@@ -102,15 +108,28 @@ class FocusTimerController extends Notifier<FocusTimerState> {
       state = _make(minutes: state.minutes, remaining: left, running: true, pomodoro: state.pomodoro, resting: state.resting, breakMinutes: state.breakMinutes, completion: state.completion);
     }
   }
-  void toggle({int? scene, FocusDetails? details}) {
+  void _notifyAtDeadline() => unawaited(ref.read(timerNotificationsProvider).schedule(_deadline!, resting: state.resting));
+  void _cancelNotification() => unawaited(ref.read(timerNotificationsProvider).cancel());
+
+  /// Starts the waiting focus session or break in one step.
+  void start() {
+    if (state.running) return;
+    final focusing = !state.resting;
+    toggle(scene: ref.read(sceneProvider).selected);
+    if (focusing && ref.read(soundSettingsProvider).autoPlay) {
+      ref.read(sceneProvider.notifier).setPlaying(true);
+    }
+  }
+  void toggle({int? scene}) {
     if (state.running) { finish(); return; }
     _scene = scene;
-    _details = state.resting ? null : details;
+    _details = null;
     _started = _now();
     _deadline = _started!.add(Duration(seconds: _duration));
     state = _make(minutes: state.minutes, running: true, pomodoro: state.pomodoro, resting: state.resting, breakMinutes: state.breakMinutes, completion: state.completion);
     _save();
     _schedule();
+    _notifyAtDeadline();
   }
   void pauseOrResume() {
     if (!state.running) return;
@@ -118,10 +137,12 @@ class FocusTimerController extends Notifier<FocusTimerState> {
       _deadline = _now().add(Duration(seconds: state.remaining));
       state = _make(minutes: state.minutes, remaining: state.remaining, running: true, pomodoro: state.pomodoro, resting: state.resting, breakMinutes: state.breakMinutes, completion: state.completion);
       _schedule();
+      _notifyAtDeadline();
     } else {
       final left = _left(_duration);
       if (left == 0) { _end(natural: true); return; }
       _timer?.cancel();
+      _cancelNotification();
       _deadline = null;
       state = _make(minutes: state.minutes, remaining: left, running: true, paused: true, pomodoro: state.pomodoro, resting: state.resting, breakMinutes: state.breakMinutes, completion: state.completion);
     }
@@ -135,6 +156,8 @@ class FocusTimerController extends Notifier<FocusTimerState> {
     final scene = _scene;
     final details = _details;
     _timer?.cancel();
+    // A natural end keeps the alert that is arriving at this moment.
+    if (!natural) _cancelNotification();
     _started = null;
     _deadline = null;
     _scene = null;
@@ -142,5 +165,8 @@ class FocusTimerController extends Notifier<FocusTimerState> {
     state = _make(minutes: old.minutes, pomodoro: old.pomodoro, resting: natural && old.pomodoro && !old.resting, breakMinutes: old.breakMinutes, completion: old.completion + (natural ? 1 : 0));
     if (!old.resting) ref.read(focusRecordsProvider.notifier).add(elapsed, scene: scene, sessionStart: started, details: details);
     unawaited(ref.read(preferencesProvider).remove(_key));
+    if (!old.resting && details == null && elapsed > 0) {
+      ref.read(pendingFocusDetailsProvider.notifier).offer((started: started, seconds: elapsed, completed: natural));
+    }
   }
 }

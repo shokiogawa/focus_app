@@ -3,13 +3,17 @@ import 'core/localization/strings.dart';
 import 'core/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'features/home/presentation/focus_details_dialog.dart';
 import 'features/home/presentation/home_page.dart';
 import 'features/audio/application/bgm_controller.dart';
 import 'features/summer_map/domain/scene.dart';
 import 'features/summer_map/application/scene_controller.dart';
 import 'features/summer_map/presentation/summer_map_page.dart';
 import 'features/focus_timer/application/focus_timer_controller.dart';
+import 'features/focus_timer/application/pending_focus_details.dart';
+import 'features/focus_timer/presentation/stop_timer_dialog.dart';
 import 'features/focus_records/application/focus_records_controller.dart';
+import 'features/focus_records/data/focus_records_repository.dart';
 import 'features/focus_records/presentation/focus_records_page.dart';
 import 'features/summer_diary/presentation/summer_diary_page.dart';
 import 'features/settings/application/sound_settings_controller.dart';
@@ -38,6 +42,29 @@ class SummerHome extends ConsumerWidget {
     ref.read(sceneProvider.notifier).choose(i);
     ref.read(navigationProvider.notifier).select(0);
   }
+  Future<void> _confirmStop(BuildContext context, WidgetRef ref) async {
+    final timer = ref.read(focusTimerProvider);
+    if (!timer.running) return;
+    final total = (timer.resting ? timer.breakMinutes : timer.minutes) * 60;
+    final stop = await showDialog<bool>(
+      context: context,
+      builder: (_) => StopTimerDialog(resting: timer.resting, elapsedMinutes: (total - timer.remaining) ~/ 60),
+    );
+    if (stop == true && context.mounted) ref.read(focusTimerProvider.notifier).finish();
+  }
+
+  Future<void> _askDetails(BuildContext context, WidgetRef ref, PendingFocusDetails session) async {
+    final details = await showDialog<FocusDetails>(
+      context: context,
+      builder: (_) => FocusDetailsDialog(minutes: session.seconds ~/ 60, completed: session.completed),
+    );
+    if (!context.mounted) return;
+    if (details != null && (details.title.isNotEmpty || details.tags.isNotEmpty)) {
+      ref.read(focusRecordsProvider.notifier).setDetails(session.started, details);
+    }
+    ref.read(pendingFocusDetailsProvider.notifier).clear();
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Keep the player active while switching between tabs.
@@ -49,7 +76,10 @@ class SummerHome extends ConsumerWidget {
       if (previous == null || next.completion == previous.completion) return;
       SystemSound.play(SystemSoundType.alert);
       HapticFeedback.mediumImpact();
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(next.resting ? bilingual(context, '集中完了！絵日記に残しました。休憩しましょう', 'Focus complete and saved to your diary. Take a break.') : previous.resting ? bilingual(context, 'タイマー完了！', 'Timer complete!') : bilingual(context, '集中完了！絵日記に残しました', 'Focus complete and saved to your diary.'))));
+      if (previous.resting) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(bilingual(context, 'タイマー完了！', 'Timer complete!'))));
+    });
+    ref.listen(pendingFocusDetailsProvider, (previous, next) {
+      if (next != null) _askDetails(context, ref, next);
     });
     ref.listen(completedScenesProvider, (previous, next) {
       if (previous == null) return;
@@ -69,7 +99,7 @@ class SummerHome extends ConsumerWidget {
             final bgm = ref.watch(bgmProvider);
             final sc = ref.read(sceneProvider.notifier);
             final tc = ref.read(focusTimerProvider.notifier);
-            return HomePage(motion: ref.watch(soundSettingsProvider.select((s) => s.motion)), bgmStatus: bgm, scene: scene.selected, immersive: scene.immersive, playing: scene.playing, onImmersive: sc.toggleImmersive, onPlay: sc.togglePlay, minutes: timer.minutes, remaining: timer.remaining, running: timer.running, paused: timer.paused, pomodoro: timer.pomodoro, resting: timer.resting, breakMinutes: timer.breakMinutes, onPause: tc.pauseOrResume, onPomodoro: tc.setPomodoro, onBreak: tc.selectBreak, onMinutes: tc.select, onTimer: (details) => tc.toggle(scene: scene.selected, details: details), soundControls: const _SoundControls(), unlocked: ref.watch(unlockedScenesProvider), completed: ref.watch(completedScenesProvider), onMap: () => ref.read(navigationProvider.notifier).select(1), onChoose: (i) => choose(ref, i));
+            return HomePage(motion: ref.watch(soundSettingsProvider.select((s) => s.motion)), bgmStatus: bgm, scene: scene.selected, immersive: scene.immersive, playing: scene.playing, onImmersive: sc.toggleImmersive, onPlay: sc.togglePlay, minutes: timer.minutes, remaining: timer.remaining, running: timer.running, paused: timer.paused, pomodoro: timer.pomodoro, resting: timer.resting, breakMinutes: timer.breakMinutes, onPause: tc.pauseOrResume, onPomodoro: tc.setPomodoro, onBreak: tc.selectBreak, onMinutes: tc.select, onStart: tc.start, onStop: () => _confirmStop(context, ref), soundControls: const _SoundControls(), unlocked: ref.watch(unlockedScenesProvider), completed: ref.watch(completedScenesProvider), onMap: () => ref.read(navigationProvider.notifier).select(1), onChoose: (i) => choose(ref, i));
           case 1:
             final unlocked = ref.watch(unlockedScenesProvider);
             return SafeArea(child: SummerMapPage(sceneSeconds: ref.watch(focusRecordsProvider.select((s) => s.sceneSeconds)), completedScenes: ref.watch(completedScenesProvider), filter: ref.watch(sceneFilterProvider), onFilter: ref.read(sceneFilterProvider.notifier).select, unlocked: unlocked.contains, choose: (i) {
@@ -101,6 +131,6 @@ class _SoundControls extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final sound = ref.watch(soundSettingsProvider);
     final controller = ref.read(soundSettingsProvider.notifier);
-    return SoundControls(bgm: sound.bgm, ambient: sound.ambient, motion: sound.motion, onBgm: controller.setBgm, onAmbient: controller.setAmbient, onMotion: controller.setMotion);
+    return SoundControls(bgm: sound.bgm, ambient: sound.ambient, motion: sound.motion, onBgm: controller.setBgm, onAmbient: controller.setAmbient, onMotion: controller.setMotion, autoPlay: sound.autoPlay, onAutoPlay: controller.setAutoPlay);
   }
 }

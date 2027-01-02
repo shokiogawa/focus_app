@@ -14,8 +14,8 @@ final diaryProvider = NotifierProvider<DiaryController, List<DiaryEntry>>(DiaryC
 class DiaryController extends Notifier<List<DiaryEntry>> {
   @override
   List<DiaryEntry> build() {
-    // Saved sessions are append-only, so the count is enough to detect changes.
-    ref.watch(focusRecordsProvider.select((s) => s.count));
+    // Titles can be added after a session is saved, so watch every change.
+    ref.watch(focusRecordsProvider);
     return _entries();
   }
 

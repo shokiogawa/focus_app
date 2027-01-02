@@ -61,4 +61,9 @@ class FocusRecordsController extends Notifier<FocusRecordsState> {
     repository.add(seconds, scene: scene, sessionStart: sessionStart, details: details);
     state = _snapshot(repository, state.period);
   }
+  void setDetails(DateTime sessionStart, FocusDetails details) {
+    final repository = ref.read(focusRecordsRepositoryProvider);
+    repository.setDetails(sessionStart, details);
+    state = _snapshot(repository, state.period);
+  }
 }
