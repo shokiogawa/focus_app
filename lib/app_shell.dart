@@ -11,6 +11,7 @@ import 'features/summer_map/presentation/summer_map_page.dart';
 import 'features/focus_timer/application/focus_timer_controller.dart';
 import 'features/focus_records/application/focus_records_controller.dart';
 import 'features/focus_records/presentation/focus_records_page.dart';
+import 'features/summer_diary/presentation/summer_diary_page.dart';
 import 'features/settings/application/sound_settings_controller.dart';
 import 'features/settings/presentation/sound_controls.dart';
 import 'features/settings/presentation/settings_page.dart';
@@ -44,12 +45,11 @@ class SummerHome extends ConsumerWidget {
     final page = ref.watch(navigationProvider);
     final immersive = ref.watch(sceneProvider.select((s) => s.immersive));
     final home = page == 0;
-    ref.listen(focusTimerProvider.select((s) => s.completion), (previous, next) {
-      if (previous == null || next == previous) return;
+    ref.listen(focusTimerProvider.select((s) => (completion: s.completion, resting: s.resting)), (previous, next) {
+      if (previous == null || next.completion == previous.completion) return;
       SystemSound.play(SystemSoundType.alert);
       HapticFeedback.mediumImpact();
-      final resting = ref.read(focusTimerProvider).resting;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(resting ? bilingual(context, '集中完了！休憩しましょう', 'Focus complete! Take a break.') : bilingual(context, 'タイマー完了！', 'Timer complete!'))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(next.resting ? bilingual(context, '集中完了！絵日記に残しました。休憩しましょう', 'Focus complete and saved to your diary. Take a break.') : previous.resting ? bilingual(context, 'タイマー完了！', 'Timer complete!') : bilingual(context, '集中完了！絵日記に残しました', 'Focus complete and saved to your diary.'))));
     });
     ref.listen(completedScenesProvider, (previous, next) {
       if (previous == null) return;
@@ -81,7 +81,7 @@ class SummerHome extends ConsumerWidget {
             }));
           case 2:
             final records = ref.watch(focusRecordsProvider);
-            return SafeArea(child: FocusRecordsPage(period: records.period, onPeriod: ref.read(focusRecordsProvider.notifier).selectPeriod, totalLabel: records.totalLabel, periodLabel: records.periodLabel, count: records.count, history: records.history, breakdown: records.breakdown, dailyTotals: records.dailyTotals, dates: records.dates, titleQuery: records.titleQuery, tagQuery: records.tagQuery, tagOptions: records.tagOptions, onFilter: ref.read(focusRecordsProvider.notifier).filterAnalysis));
+            return SafeArea(child: FocusRecordsPage(period: records.period, onPeriod: ref.read(focusRecordsProvider.notifier).selectPeriod, totalLabel: records.totalLabel, periodLabel: records.periodLabel, count: records.count, history: records.history, breakdown: records.breakdown, dailyTotals: records.dailyTotals, dates: records.dates, titleQuery: records.titleQuery, tagQuery: records.tagQuery, tagOptions: records.tagOptions, onFilter: ref.read(focusRecordsProvider.notifier).filterAnalysis, diary: SummerDiaryCard(onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SummerDiaryPage())))));
           default:
             return const SafeArea(child: SettingsPage(soundControls: _SoundControls()));
         }

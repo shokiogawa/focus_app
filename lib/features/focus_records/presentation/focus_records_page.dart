@@ -6,8 +6,9 @@ import '../data/focus_records_repository.dart';
 import 'focus_tag_chips.dart';
 
 class FocusRecordsPage extends StatelessWidget {
-  const FocusRecordsPage({super.key,required this.period,required this.onPeriod,required this.totalLabel,required this.periodLabel,required this.count,required this.history,required this.breakdown,required this.dailyTotals,required this.dates,required this.titleQuery,required this.tagQuery,required this.tagOptions,required this.onFilter});
+  const FocusRecordsPage({super.key,required this.period,required this.onPeriod,required this.totalLabel,required this.periodLabel,required this.count,required this.history,required this.breakdown,required this.dailyTotals,required this.dates,required this.titleQuery,required this.tagQuery,required this.tagOptions,required this.onFilter,required this.diary});
   final int period, count;
+  final Widget diary;
   final ValueChanged<int> onPeriod;
   final String totalLabel, periodLabel;
   final List<FocusHistoryItem> history;
@@ -22,6 +23,7 @@ class FocusRecordsPage extends StatelessWidget {
     return ListView(padding:const EdgeInsets.all(20),children:[
       Text(tr(context, '集中記録'),style:Theme.of(context).textTheme.headlineMedium),
       const SizedBox(height: 8),
+      diary,
       Card(
         child: Padding(
           padding: const EdgeInsets.all(16),
